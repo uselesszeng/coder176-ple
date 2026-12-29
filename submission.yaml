@@ -1,0 +1,10 @@
+# PLE submission: coder176 agent core (vendored under agent/, zero npm deps)
+# driven by a Python WebSocket shell (serve.py / harness.py / taskbridge.py).
+# Node 22 ships with the builder image (/opt/harness/node/bin on PATH), so the
+# install step only creates the Python venv for the serve protocol.
+name: coder176-ple
+model_api: google-cloud/gemini-4-neon
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python websockets==15.0.1
+serve: /opt/harness/venv/bin/python {src}/serve.py
