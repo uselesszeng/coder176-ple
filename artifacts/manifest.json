@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-29T11:21:59Z",
+  "harness": {
+    "name": "coder176-ple",
+    "model_api": "google-cloud/gemini-4-neon",
+    "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+    "files": {
+      ".gitattributes": "100644 e7470293e2519b848bdc6e75002e4ea5ca4f3e31",
+      ".gitignore": "100644 73b2c6b0d3980027f5e0bd5312d87b2455b50519",
+      "CHANGELOG.md": "100644 c3b902ba26e8224ac8b0a3c0e72d8711a6df097d",
+      "LICENSE": "100644 271d82bf342947a3df94bc96f6117a75b676ad80",
+      "README.md": "100644 9810f6742877ea45993868e2af6e0c1774b4918b",
+      "agent/cli/coder176.mjs": "100644 d9b820d4549ab75147d266213d06d9998606a89d",
+      "agent/cli/lib/agent.mjs": "100644 2d4b2dcf633fef59e6a3443f05485291ce0abc4c",
+      "agent/cli/lib/auth.mjs": "100644 ed5447eaf3a71a7a15df1b175e420b6a6fbe8123",
+      "agent/cli/lib/cliparse.mjs": "100644 3c0300708b07dc3c62e2b3aaead09c2dcb2a7c9d",
+      "agent/cli/lib/cnb.mjs": "100644 36de2de5611966aa1fed6de43b9eeb4ce6e5e54c",
+      "agent/cli/lib/config.mjs": "100644 85a087954155ae23a438995a3ccd62810ec85596",
+      "agent/cli/lib/danger.mjs": "100644 c250106ab53c5ac6aee755e7646e6cc7c9bae321",
+      "agent/cli/lib/doctor.mjs": "100644 a88a5cdfe0692d7f36ee598a946759cdeb4080ad",
+      "agent/cli/lib/env.mjs": "100644 4217d75f05b71e66a700d5c059c87b9b4130e64c",
+      "agent/cli/lib/exitcodes.mjs": "100644 bfd1aaf05ad455055b4f8bc63898c0f1d992b6f6",
+      "agent/cli/lib/imnotify.mjs": "100644 78e8cd1dc96184acec942a026214af17d63ecb2d",
+      "agent/cli/lib/proc.mjs": "100644 cd5af15d8837d381a3b854376aa00467d5be00e6",
+      "agent/cli/lib/quickmenu.mjs": "100644 0d7bceb6a43259baf146d1c3681cffdcfa510f63",
+      "agent/cli/lib/relay.mjs": "100644 d93d4b6b30cac635cb1460e3c7890b0ebe133cf1",
+      "agent/cli/lib/remote.mjs": "100644 31edf69b861ddfa059eeee7a44e6749eb36f7123",
+      "agent/cli/lib/remotedaemon.mjs": "100644 f1f93bbe0babcc2a94f6201631fc6975d83a8e1f",
+      "agent/cli/lib/session.mjs": "100644 831943acaa14034d68772fb28526c5fe1f827d12",
+      "agent/cli/lib/toml.mjs": "100644 7192c5052efc131465c3bf9d83cc3a09e4bca8f3",
+      "agent/cli/lib/tools.mjs": "100644 b067358e73ced7bf322d29237b2b675c7a697036",
+      "agent/src/shared/childEnv.mjs": "100644 3968ef566d56cceebe61e2f6163eb2a5ef87fb98",
+      "agent/src/shared/toolcore/danger.gen.mjs": "100644 8a5c76b5710ad4bbef522b541944b1f72d694f50",
+      "agent/src/shared/toolcore/edit.gen.mjs": "100644 dea8b03a0a68a8efe36dee0377ed4ea564b75a3e",
+      "agent/src/shared/toolcore/glob.gen.mjs": "100644 979df52e4925bca8359fb606a7dd478a77cf2ae2",
+      "agent/src/shared/toolcore/index.gen.mjs": "100644 334b5b3f88a137f876a266d6d802b78dde98c100",
+      "agent/src/shared/toolcore/limits.gen.mjs": "100644 a9ff34fb0bbe95b54b339e340aed9670b6fe6b9f",
+      "agent/src/shared/toolcore/paths.gen.mjs": "100644 a1ec28cb92c7e769c4d620e1a5ef5235e25996c6",
+      "agent/src/shared/toolcore/tlog.gen.mjs": "100644 99a595956e983cf75db7964f61eef0cf1c3fc6a1",
+      "harness.py": "100644 be7620cd962ebcadf819340bc17b58312af2c75a",
+      "serve.py": "100644 13febe860db5f74c344fe521a84b2de4924dc232",
+      "submission.yaml": "100644 b625c3940ea2e88d2ef2f554b9d357e4b04a68b4",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "\u5c65\u5386\u8868.md": "100644 eb22d273ff12e6064f24384d908799e76df39f94"
+    },
+    "commit": "b364db418ddb46565efdb085479180cec8a4cca7",
+    "dirty": false
+  },
+  "tasks": {
+    "data-center-site-model": {
+      "run": "coder176-ple-20261229-181120",
+      "trial": "data-center-site-model__gqV6sfw",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "aab8fbc6a12511b04e0ff86e34529a7b7047157d"
+      },
+      "final_message": "281a051984623155a2a98a1bba73a75f6a8ea49c",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
