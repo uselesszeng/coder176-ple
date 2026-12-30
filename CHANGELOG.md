@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- fix(harness): 修绘图任务零分的溢出误判与图像通道缺失（D8/D9）——现象：batch A 实测 data-hall-mep-routing/-offset 零分（exit 2，网关 400 "Range of input length should be …"，任务要求读 PNG 图纸为图像）；根因：CONTEXT_FULL 正则未覆盖网关溢出文案 + 纯文本通道把图像 base64 塞历史；引入来源：commit b364db4；修复提交：本条对应提交（哈希待回填），Ref Who-am-I#124
+
 ### Added
 
 - feat(dev): 提交 data-center-site-model dev 产物（score 1.000/4193s）

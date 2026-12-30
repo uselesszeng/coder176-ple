@@ -78,9 +78,16 @@ const RETRY_WAITS_SEC = [5, 15, 30, 60, 120]
 const MAX_RETRIES = RETRY_WAITS_SEC.length
 /** M4-lite：上下文溢出时旧工具输出保留的前缀字符数（node-protocol CUT_KEEP 口径） */
 const CUT_KEEP = 1000
-/** M4-lite：判定「上下文窗口已满」的 400 错误文案（node-protocol CONTEXT_FULL + maximum context） */
+/** M4-lite / D8：判定「上下文窗口已满」的 400 错误文案（不区分大小写）。
+ *  node-protocol CONTEXT_FULL 基础上扩覆盖实测网关文案（D8）：
+ *  "Range of input length should be …"（invalid_parameter_error）、input too long、
+ *  reduce the length、too many tokens、context_length_exceeded 等。命中即走裁一次+重试。 */
 const CONTEXT_FULL =
-  /context.?(length|window)|prompt is too long|maximum prompt length|maximum context|exceed[^.]{0,40}(token|context)/i
+  /context.?(length|window)|context_length_exceeded|prompt is too long|maximum prompt length|maximum context|range of input length|input too long|input length|reduce the length|too many tokens|exceed[^.]{0,40}(token|context)/i
+/** D9：判定「模型拒绝图像输入」的 400 文案（image/vision/multimodal + 不支持语义）。
+ *  命中且本请求确实带了图像时 → 降级为文本占位、不再附该图、任务继续（不重试该 400）。 */
+const VISION_REJECT =
+  /(?:image|vision|multimodal|image_url)[\s\S]{0,80}?(?:not support|unsupported|not supported|not allowed|invalid|cannot|can't|unable|reject|does not)|(?:not support|unsupported|not supported|not allowed|invalid|cannot|unable|reject|does not)[\s\S]{0,80}?(?:image|vision|multimodal|image_url)/i
 /** 收尾摘要指令（上下文裁剪后仍溢出 → 禁用工具做总结，done 收场） */
 const CONTEXT_WRAPUP_PROMPT =
   'The conversation no longer fits the model context window. Respond with text only (no tool calls): ' +
@@ -188,8 +195,11 @@ export async function runAgent(opts) {
   const chatUrl = `${baseUrl.replace(/\/+$/, '')}/chat/completions`
   // D7：files 接真实来源 —— 拦截 onFileWritten 登记写入文件（同时保留调用方原回调），
   // 使 attachState / activitySummary / 返回值里的 files 不再是恒空的死数组。
+  // D9：visionQueue 收集 file_read 登记的待附图像；visionRejected 一旦置位不再附图。
   const toolCtx = {
     ...ctx,
+    visionQueue: [],
+    visionRejected: false,
     onFileWritten: (p) => { if (!files.includes(p)) files.push(p); ctx?.onFileWritten?.(p) }
   }
 
@@ -319,6 +329,13 @@ export async function runAgent(opts) {
             e.httpStatus = 400; e.httpBody = text; e.contextFull = true
             throw e
           }
+          // D9：400 且本请求确实带了图像且文案表明拒绝图像 → 降级标记（不重试该 400）
+          const hasImages = messages.some((m) => Array.isArray(m.content) && m.content.some((c) => c.type === 'image_url'))
+          if (res.status === 400 && hasImages && VISION_REJECT.test(text)) {
+            const e = new Error(`HTTP 400 ${res.statusText} · ${text.slice(0, 200)}`)
+            e.httpStatus = 400; e.httpBody = text; e.visionReject = true
+            throw e
+          }
           const err = new Error(`HTTP ${res.status} ${res.statusText} · ${text.slice(0, 200)}`)
           err.httpStatus = res.status
           err.httpBody = text
@@ -433,6 +450,19 @@ export async function runAgent(opts) {
         // D1：任何超时路径都附状态（即便上游已附，重附亦幂等，确保 usage/轨迹/摘要不丢）
         if (e instanceof TimeoutError || e?.name === 'TimeoutError') throw attachState(e)
         if (Date.now() > deadlineMs) throw attachState(new TimeoutError())
+        // D9：模型拒绝图像 → 降级为文本占位、不再附该图、任务继续（不重试该 400、不计重试次数）
+        if (e.visionReject) {
+          toolCtx.visionRejected = true
+          toolCtx.visionQueue.length = 0
+          for (const m of messages) {
+            if (Array.isArray(m.content) && m.content.some((c) => c.type === 'image_url')) {
+              const txt = m.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n')
+              m.content = (txt ? txt + '\n' : '') + '[Images omitted: this model rejected image input; continue with text.]'
+            }
+          }
+          onEvent?.({ type: 'message', role: 'system', content: 'model rejected image input; degrading to text placeholder' })
+          continue // 去图后重发（降级，非 M3 重试）
+        }
         // M4-lite：上下文溢出 → 裁剪一次重试；已裁过仍溢出 → 收尾摘要（done）
         if (e.contextFull) {
           if (!contextTrimmed && shortenToolOutputs(messages)) {
@@ -515,6 +545,17 @@ export async function runAgent(opts) {
         `任务已快速失败。无人值守请加 --yolo 自动授权全部工具，或改用交互模式人工确认。`,
         deniedTools
       ))
+    }
+
+    // D9：把本轮 file_read 登记的图像附在工具结果之后，供下一轮请求看到。
+    // 选择「紧随的 user 消息」而非塞进 role:tool —— OpenAI 兼容网关对 tool 消息的
+    // image_url 支持不一致，user 消息的多模态 content 数组是最广泛支持的惯例。
+    // 附后清空队列；单图 8MB / 本轮总量 16MB 已在 file_read 登记时钳制。
+    if (!toolCtx.visionRejected && toolCtx.visionQueue.length) {
+      const imgs = toolCtx.visionQueue.splice(0)
+      const content = [{ type: 'text', text: `Images returned by the preceding tool results (${imgs.map((i) => i.path).join(', ')}):` }]
+      for (const im of imgs) content.push({ type: 'image_url', image_url: { url: `data:${im.mime};base64,${im.base64}` } })
+      messages.push({ role: 'user', content })
     }
   }
 

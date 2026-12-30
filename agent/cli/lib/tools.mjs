@@ -522,6 +522,9 @@ export async function executeTool(name, args, ctx) {
         // ISSUE #97 / #100：realpath 级判定，软链接指向工作区外时直接拒绝（旧版只看字符串前缀）
         const abs = await safeJoin(cwd, args?.path)
         if (!abs) return 'ERROR: 路径越界或为空 —— 文件必须位于工作目录内。'
+        // D9：图像 → 视觉队列（本地模式与 relay 同口径）；非图像回落下方原文本逻辑，零变化
+        const img = await tryVisionImage(abs, args?.path, ctx, async () => fs.readFileSync(abs))
+        if (img !== null) return img
         // ISSUE #97：读侧此前只有 safeJoin —— cwd 内放一个指向外部的 symlink 就能把
         // cwd 外的文件整篇读出来（写类工具早有这道闸，读侧漏了，而读侧泄密更直接）。
         // 注意必须在 existsSync/statSync **之前**拦：先 stat 就已经跟随链接摸到外部文件了。
@@ -1613,6 +1616,45 @@ export function atomicWrite(absPath, content, encoding = 'utf8') {
 //  - file_edit 的精确替换逻辑（applyEdit + 命中区段回填 + 字节无损影子）原样复用。
 // ============================================================================
 
+// ============================================================================
+// D9 视觉通道：file_read 命中图像 → 登记「待附图像」队列 → agent 下一轮以 OpenAI
+// 多模态 content 数组（image_url data URI）附给模型。本地/relay 两模式同生效。
+// 队列挂在 ctx.visionQueue（runAgent 注入）；CODER176_VISION=0/false/off 可关回纯文本。
+// ============================================================================
+const VISION_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' }
+const VISION_SINGLE_MAX = 8 * 1024 * 1024  // 单图 8MB
+const VISION_TOTAL_MAX = 16 * 1024 * 1024  // 单请求图像总量 16MB
+function visionEnabled() {
+  const v = String(process.env.CODER176_VISION ?? '1').trim().toLowerCase()
+  return v !== '0' && v !== 'false' && v !== 'off'
+}
+function imageMimeOf(p) {
+  const ext = path.posix.extname(String(p || '').toLowerCase())
+  return VISION_MIME[ext] || null
+}
+function mbLabel(n) { return (n / 1024 / 1024).toFixed(1) + 'MB' }
+/**
+ * D9：file_read 命中图像且视觉开启时读字节登记到 ctx.visionQueue，返回简短文本占位；
+ * 非图像 / 视觉关闭 / 无队列 → 返回 null（调用方回落原文本逻辑，文本文件行为零变化）。
+ * readBytes 由调用方按模式提供（relay read_file 或本地 fs）。单图 8MB、本轮总量 16MB 上限，
+ * 超限回执提示缩小；模型已拒图（ctx.visionRejected）则回占位注记不再登记。
+ */
+async function tryVisionImage(absPath, displayPath, ctx, readBytes) {
+  if (!visionEnabled()) return null
+  const mime = imageMimeOf(absPath)
+  if (!mime) return null
+  if (ctx?.visionRejected) return `[image omitted: model rejected image input; ${displayPath}]`
+  const queue = ctx?.visionQueue
+  if (!Array.isArray(queue)) return null // 无队列（直接调 executeTool 的测试等）→ 回落文本
+  let buf
+  try { buf = await readBytes() } catch (e) { return `ERROR: 读取图像失败：${displayPath}（${e?.message || e}）` }
+  if (buf.length > VISION_SINGLE_MAX) return `ERROR: 图像 ${displayPath} 为 ${mbLabel(buf.length)}，超过单图 8MB 上限；请缩小后再读。`
+  const total = queue.reduce((n, i) => n + i.bytes, 0)
+  if (total + buf.length > VISION_TOTAL_MAX) return `ERROR: 本轮待附图像总量将超 16MB 上限（已 ${mbLabel(total)}）；请减少或缩小图像后再读。`
+  queue.push({ path: displayPath, base64: buf.toString('base64'), mime, bytes: buf.length })
+  return `[image attached to next model call: ${displayPath}, ${mbLabel(buf.length)}]`
+}
+
 /** 远程模式结果里的路径展示：相对 TASK_WORKDIR，越出则给绝对路径（与本地 relative(cwd) 同口径） */
 function relLabel(p) {
   const rel = path.posix.relative(TASK_WORKDIR, p)
@@ -1639,6 +1681,14 @@ async function executeToolRemote(name, args, ctx) {
 /** file_read：relay read_file（base64 解码）+ 与本地相同的 200KB 钳制 / offset / limit 行级逻辑 */
 async function remoteFileRead(args, ctx) {
   const p = taskPath(args?.path)
+  // D9：图像 → 视觉队列（占位回执），不再把 base64 当文本塞进历史
+  const img = await tryVisionImage(p, args?.path, ctx, async () => {
+    const rr = await relayCall('read_file', { path: p })
+    if (rr.ok === false) throw new Error(rr.error || '文件不存在或读取失败')
+    if (rr.truncated) throw new Error('文件超过 10MB')
+    return Buffer.from(rr.content_b64 || '', 'base64')
+  })
+  if (img !== null) return img
   const r = await relayCall('read_file', { path: p })
   if (r.ok === false) return `ERROR: 文件不存在或读取失败：${args?.path}（${r.error || '未知原因'}）`
   if (r.truncated) {

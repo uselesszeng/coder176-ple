@@ -39,11 +39,21 @@ Model calls go to the Google-sponsored endpoint injected via `MODEL_BASE_URL`
   (429 / 408 / 409 / 5xx / network errors / a stream cut before `finish_reason`)
   are retried with exponential backoff (5s→2min, up to 5 times), discarding the
   failed attempt's partial output; a plain 400 is not retried. On a 400 that
-  reports the context window is full, the older half of long tool outputs is
-  trimmed to 1000 chars and the call retried once; if it still overflows, a
-  no-tools wrap-up summary finishes the task (`done`). On timeout the accumulated
-  usage and the best partial summary are still emitted (`status=timeout`), and the
-  harness finishes with `done` unless the model produced zero output.
+  reports the context window is full — recognized across gateway wordings
+  (`context length/window`, `Range of input length …`, `input too long`,
+  `reduce the length`, `too many tokens`, `context_length_exceeded`, …) — the
+  older half of long tool outputs is trimmed to 1000 chars and the call retried
+  once; if it still overflows, a no-tools wrap-up summary finishes the task
+  (`done`). On timeout the accumulated usage and the best partial summary are
+  still emitted (`status=timeout`), and the harness finishes with `done` unless
+  the model produced zero output.
+- **Vision channel** (`file_read` on images; applies to **both modes**): reading
+  an image (`.png` / `.jpg` / `.jpeg` / `.gif` / `.webp`, ≤8MB) queues it and
+  returns a short text placeholder instead of base64 garbage; the next model call
+  attaches the queued images as an OpenAI multimodal `user` message (`image_url`
+  data URIs, ≤16MB total per request). If the model rejects image input (a 400),
+  the images are dropped to a text note and the task continues. Set
+  `CODER176_VISION=0` to disable the channel (pure text).
 
 ## Provenance
 
