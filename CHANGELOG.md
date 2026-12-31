@@ -20,4 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Internal
 
+- chore(ops): 运维脚本进仓库（model_proxy_p1 双协议代理/merge-artifacts 取高并集/run-tasks 便携评测 runner），供第二台机器 clone 即用
 - chore(repo): 初始化 PLE 参赛仓库骨架（纯 MIT + 赛事文件布局 + LF 行尾约定）
