@@ -54,6 +54,23 @@ Model calls go to the Google-sponsored endpoint injected via `MODEL_BASE_URL`
   data URIs, ≤16MB total per request). If the model rejects image input (a 400),
   the images are dropped to a text note and the task continues. Set
   `CODER176_VISION=0` to disable the channel (pure text).
+- **Engineering system note** (`CODER176_SYSTEM_NOTE`): the harness injects a
+  workflow note — inventory all inputs first; check units/conversions explicitly;
+  cite standard provisions by clause; deliverables at the exact required
+  path/format/name; recompute quantitative results; actually run any named
+  validator; don't stop early while budget remains; read drawing/image inputs via
+  `file_read` (vision channel).
+- **Verify-before-done gate** (`harness.py`): after the first round, if it produced
+  output and at least `VERIFY_MIN_SEC` (default 1200s) remains, a second
+  `--resume <sessionId>` round runs an engineering self-check (`VERIFY_PROMPT`):
+  re-list and read back every required deliverable, recompute key results, actually
+  run the instruction's named validators, and fix any gap before the final summary.
+  Both rounds share the same scratch `CODER176_HOME` so `--resume` finds the session
+  JSONL. The verify round's usage is added on top; its answer is preferred when
+  non-empty. A zero-output or timed-out verify pass never turns the task into an
+  error — the first round's answer (or the verify partial summary) is kept and the
+  task finishes with `done`. At most `MAX_VERIFY_ROUNDS` (default 1) verify passes;
+  if the budget is below `VERIFY_MIN_SEC` the gate is skipped.
 
 ## Provenance
 

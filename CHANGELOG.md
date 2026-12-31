@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- feat(harness): verify-before-done 验证门与工程系统提示词（首轮后经 --resume 跑自检轮：回读交付物/复算/真跑 validator/补缺；VERIFY_MIN_SEC=1200、单验证轮、usage 累加、二轮失败不惩罚首轮）
 - feat(dev): batch A 二十任务 artifacts 入库（run 均值 0.255，19/29 usable）
 - feat(dev): 提交 data-center-site-model dev 产物（score 1.000/4193s）
 - feat(harness): 抽取 coder176 内核并实现 relay 远程模式 + Python 壳（agent/ 27 文件零 npm 依赖；TASK_RELAY_URL 时文件/命令工具经 taskbridge.Relay 作用于任务容器；含审查返工 M1-M4 健壮性修复与低危修复；serve.py/harness.py/submission.yaml + taskbridge.py Apache-2.0）
