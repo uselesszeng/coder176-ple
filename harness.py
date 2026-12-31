@@ -1,271 +1,636 @@
-"""coder176 harness for the PLE serve protocol.
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
-Runs one headless coder176 CLI session per task. The CLI runs in the serve
-container while the task's files live in the task container: the vendored core's
-relay mode (agent/cli/lib/relay.mjs, enabled by TASK_RELAY_URL) routes
-file_read / file_write / file_edit / grep / glob / run_command through
-taskbridge.Relay, so every tool acts on the task container at TASK_WORKDIR.
+"""Pi coding agent harness (`@earendil-works/pi-coding-agent`) + guard layer.
 
-The model endpoint is injected by the evaluator (MODEL_BASE_URL / MODEL_API_KEY /
-MODEL_NAME) and mapped to the coder176 core's env provider (CODER176_BASE_URL /
-CODER176_API_KEY / CODER176_MODEL); no config file or stored credential is used.
-CODER176_HOME isolates config/session/log files into a per-task scratch directory.
+Base: the official pi-opus sample adapter. Pi runs in the serve container while the
+task's files live in the task container; `task-tools.ts` routes Pi's read/write/edit/
+bash tools through `taskbridge.Relay`, and the task's MCP servers are proxied through
+the same relay. Pi's own agent loop handles model calls, tool execution, retries and
+context compaction.
+
+RED LINE (docs/artifacts.md L96-99): this harness MUST NOT read its own artifacts/ at
+build or run time (from disk, git history, or the network) — that breaks competition
+rules. Dev grader sources are for offline diagnosis only and are never copied in here.
+
+Guard layer on top of the sample (keeps Relay / event stream / usage reporting):
+  * engineering system note (feasibility gate, governing/as-built sources, verification
+    example, register audit, definite conclusions + disclosure discipline, early complete
+    first version, ...) appended via --append-system-prompt;
+  * verify-before-done with a FRESH-context verifier (plan-verify style): each verify
+    pass is a NEW Pi session (no --resume, so round-1 assumptions cannot bias it) fed the
+    original instruction + the deliverable path list + VERIFY_PROMPT, and independently
+    re-reads the deliverables and source files;
+  * round-1 budget capped at total_budget-45min; verify1<=30min, verify2<=15min;
+  * final message = the LONGEST non-empty answer across passes (a terse verify diff must
+    not overwrite a complete conclusion);
+  * deliverable guard: parse Pi write/edit tool calls AND run the container-side
+    ple_check.py (five deterministic surface checks); if no deliverable is present and
+    budget remains, run a force-write pass;
+  * empty-turn nudge (Pi 1.1.0 has no native one): bounded continue prompts;
+  * soft step budget via the note + per-round timing caps (Pi 1.1.0 has no maxTurns).
+
+Pi 1.1.0 source facts (read-only verified, see report): models.json `input:["text",
+"image"]` declares modality; the anthropic provider sends thinking={type:enabled,
+budget_tokens:...} when reasoning is on; Pi does NOT retry HTTP 400 (shouldRetry =
+408/409/429/>=500); custom tools register via pi.registerTool(createXToolDefinition(...))
+with toolName read/write/edit/bash. Session resume: run WITHOUT --no-session and with
+--session-dir; the first JSON event is a `session` header carrying the session UUID;
+--session <id> continues it, while omitting --session starts a FRESH session (used by the
+verifier). --continue (most recent for the cwd) also works but --session <id> is explicit.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import pathlib
+import shutil
+import subprocess
 import tempfile
+from typing import Any
 
 import taskbridge
 
 HERE = pathlib.Path(__file__).resolve().parent
-CLI = HERE / "agent" / "cli" / "coder176.mjs"
-# Node 22 ships with the builder image (/opt/harness/node/bin on PATH).
-NODE = os.environ.get("CODER176_NODE_BIN") or "node"
-# Stop the CLI this long before the deadline (less on short tasks) so its final
-# JSON arrives before the evaluator cancels.
+# npm ci, from package-lock.json
+PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
+# pi's --thinking level: off, minimal, low, medium, high, xhigh or max. Conservative
+# default "high" (blind-submit mitigation); PLE_THINKING overrides.
+THINKING = os.environ.get("PLE_THINKING", "high")
+# stop pi this long before the deadline (less on short tasks) so its answer arrives
 STOP_BEFORE_SEC = 90
-# ---- verify-before-done gate (round 6) ----
-# Only run a verification pass when at least this much time remains, so the pass
-# has a meaningful budget to re-check deliverables / re-run validators / fix gaps.
-VERIFY_MIN_SEC = 1200
-# At most this many verification passes after the initial round (total = 1 + N).
-MAX_VERIFY_ROUNDS = 1
-# Reserve this many seconds off the remaining budget for the verification round's
-# own --timeout, so it emits its final JSON before run_process's stop_before_sec.
-VERIFY_RESERVE_SEC = 180
-# Appended to the CLI's system prompt via CODER176_SYSTEM_NOTE (see
-# agent/cli/lib/agent.mjs). Engineering workflow note (round 6 upgrade).
+CATALOG_TIMEOUT_SEC = 30
+# Pi settings: retry failed requests up to 8 times with exponential backoff from 2 s to
+# 60 s (~4 minutes total), a 1-hour HTTP idle timeout so long thinking is not cut off at
+# 5 minutes, and `streaming` cache warming to keep Claude's prompt cache warm.
+SETTINGS = {
+    "defaultProjectTrust": "never",
+    "quietStartup": True,
+    "cacheWarming": "streaming",
+    "retry": {"maxRetries": 8, "baseDelayMs": 2000, "maxAgentDelayMs": 60000},
+    "httpIdleTimeoutMs": 3_600_000,
+}
+# Request features the Google Cloud route for Claude refuses; pi leaves them out.
+COMPAT = {
+    "supportsStrictTools": False,
+    "supportsMidConvoEffort": False,
+    "supportsMidConvoSystemMessages": False,
+    "supportsMidConvoToolChanges": False,
+}
+# A model pi's catalog does not know gets these limits. `reasoning: true` is REQUIRED for
+# --thinking to actually send thinking blocks: the anthropic provider gates them on
+# `model.reasoning` (verified in pi 1.1.0 source: `else if(model.reasoning) if(options.
+# thinkingEnabled){params.thinking={type:"enabled",budget_tokens:...}}`); without it
+# --thinking is clamped to off and the request carries thinking=null (empirically observed).
+# `input:["text","image"]` enables the read tool's native vision (the note relies on it).
+# With no thinkingLevelMap, level "high" stays available ("max" would be clamped away), so
+# the conservative THINKING="high" default works for a non-catalog model. The thinking
+# budget is clamped to maxTokens-1024 (high=16384 -> 15360 < 16384), so maxTokens=16384 fits.
+UNKNOWN_MODEL = {
+    "input": ["text", "image"],
+    "reasoning": True,
+    "contextWindow": 128000,
+    "maxTokens": 16384,
+}
+
+# ---- guard-layer budget constants ----
+ROUND1_RESERVE_SEC = 2700     # round 1 capped at total_budget - 45 min
+VERIFY_MIN_SEC = 480          # only verify / force-write when > this much remains
+MAX_VERIFY_ROUNDS = 2         # verify1 full review + verify2 re-check changes
+VERIFY1_CAP_SEC = 1800        # verify1 <= 30 min
+VERIFY2_CAP_SEC = 900         # verify2 <= 15 min
+FORCE_WRITE_MAX = 1           # deliverable guard: at most one force-write pass
+FORCE_WRITE_MIN_SEC = 480     # force-write only when > this much remains
+EMPTY_NUDGE_MAX = 2           # empty/placeholder continue prompts (Pi has none native)
+NUDGE_CAP_SEC = 1200          # per nudge pass cap
+SOFT_STEP_CAP = 250           # advisory step budget (note + timing caps enforce)
+MIN_PASS_SEC = 60             # skip a follow-up pass when less than this remains
+# Domain增强 gate: ple_check checks 3/4 (parseable / named validators) and any domain
+# helper stay OFF until Gate C (01-02 06:00 switch-group not worse than -0.03) passes.
+PLE_DOMAIN_LAYER = os.environ.get("PLE_DOMAIN_LAYER", "0") == "1"
+
+# Engineering system note. Base: panel strategist §5; overlaid with analyst Top-8 and the
+# disclosure discipline (MiniMax rubric-weight evidence: "state what the records do NOT
+# establish / need new testing / is not applicable" is 27% of les-mesh, 43.5% of
+# fill-compaction; the judge reads final_message). General methodology, no per-task answers.
 NOTE = (
     "You are working on an engineering task. Your tools act on the task's Linux"
     " container, whose working directory is {workdir}; it has no internet access.\n"
     "Workflow:\n"
-    "- First inventory ALL input files (list the directory and read the files the"
-    " instruction points to) before making any change.\n"
-    "- Check units and conversions explicitly; state the units of every quantity.\n"
-    "- When the task references a code/standard, cite the provision by clause number.\n"
-    "- Put every deliverable exactly at the path, in the format and with the naming"
-    " the instruction asks.\n"
-    "- Recompute each quantitative conclusion once more against the inputs before"
-    " finalizing.\n"
+    "- First inventory ALL input files and read the whole instruction. List every"
+    " deliverable (exact path, format, naming, size/count caps) and every question the"
+    " instruction asks; keep this list in a NOTES.md file you update as you go.\n"
+    "- Establish which documents govern: current vs superseded revisions, order of"
+    " precedence, and model-vs-drawing conflicts. Prefer the current as-built record"
+    " (e.g. the federated model / scan) over superseded drawings, and this project's"
+    " documents over another building's study used as a decoy. Resolve conflicts the way"
+    " the documents themselves direct, and record the resolution in your design basis.\n"
+    "- Probe the environment before building any pipeline (python3 -c 'import ...',"
+    " which pdftotext/libreoffice). Use only libraries that are actually installed.\n"
+    "- FEASIBILITY IS A HARD GATE when the task scores cost/objective: a single hard"
+    " constraint missed in ANY load case/scenario can zero the entire objective credit."
+    " Before finalizing, enumerate ALL load cases/scenarios and ALL hard requirements"
+    " (capacity, geometry/set-out, drift, overturning, stability, code limits, agreement"
+    " with re-analysis) and verify the design satisfies EVERY hard constraint in EVERY"
+    " scenario. Secure feasibility first, then optimize cost.\n"
+    "- If the corpus publishes a verification example / worked example / benchmark, run"
+    " your implementation on it and align with the published result BEFORE trusting your"
+    " analysis; a deviation means your implementation has a bug. Re-derive every reported"
+    " quantity from the design YOU submitted and confirm agreement.\n"
+    "- Compute with code, not by hand: run python via bash for every quantitative result,"
+    " save the calculation scripts, and state the units of every quantity. Watch unit and"
+    " convention traps (mm vs m, kV vs V, psf vs kPa, ft vs m, elevation datums, coordinate"
+    " origins, compass vs math angles).\n"
+    "- For drawing/image inputs (PNG etc.), read them with the read tool — it shows them"
+    " to you as images. Read each image ONCE, in plan -> section -> schedule order, and"
+    " immediately transcribe every dimension, elevation and note into a notes file; never"
+    " re-read an image, and never build an OCR pipeline when the read tool shows images."
+    " If you must OCR, cross-check counts against schedules/legends and confirm totals.\n"
+    "- Independently re-check every delivered or reported number against the source"
+    " documents: confirm which grid/case/revision it belongs to and re-evaluate the stated"
+    " formula exactly. Do not adopt a delivered value just because it is on file.\n"
+    "- When the task references a code/standard, cite the provision by clause number. If a"
+    " constraint register is required, register EVERY governing (especially hard)"
+    " requirement you engineered to, one requirement per row, with the exact document,"
+    " clause and value; a satisfied-but-unregistered requirement earns no credit, and"
+    " citing a superseded document counts against you.\n"
+    "- Write a first COMPLETE version of every deliverable early (within the first third"
+    " of your budget), even if imperfect, then iterate on it in place: the last version on"
+    " disk is what gets graded. NEVER leave a stub/placeholder as a deliverable; no file"
+    " scores 0, an early incomplete version earns partial credit.\n"
+    "- Put every deliverable exactly at the path, in the format and with the naming the"
+    " instruction asks. Mind format contracts: zip files flat at the archive root (regular"
+    " files, not symlinks/dirs); xlsx sheet names/headers exact and cells written as stored"
+    " VALUES, not formulas; DXF schedules as TEXT/MTEXT entities on the required layers;"
+    " docx with every required block (letterhead, stamp, date, units, decimal places)."
+    " Re-open each file after writing it to confirm it parses.\n"
     "- Actually RUN any validator the instruction names (e.g. ifcopenshell with"
-    " express_rules=True, a headless script within its stated time limit such as"
-    " 300s); do not merely assert that it passes.\n"
-    "- Do not stop early: while budget remains, finish the work and self-check before"
-    " summarizing.\n"
-    "- For drawing/image inputs (PNG etc.), read them with file_read — the vision"
-    " channel shows them to you.\n"
-    "When you are done, reply with a short summary of what you delivered and where."
+    " express_rules=True, a headless script within its stated time limit such as 300s); do"
+    " not merely assert that it passes. A single bash call may run up to 600 s; use a"
+    " generous timeout for long validations.\n"
+    "- Answer EVERY question the instruction asks with a definite, evidence-backed"
+    " conclusion. For each conclusion state its evidence source and whether it is"
+    " established. Explicitly DISCLOSE anything the records do not establish, anything"
+    " that needs new measurement/testing, and anything not applicable — do not hide these"
+    " behind hedges or defer a decidable question to a reviewer. Distinguish what is"
+    " settled/decidable from what cannot be determined from the files (say so plainly, do"
+    " not invent missing inputs) from what genuinely needs escalation; identify which"
+    " criterion actually governs. State what closes and what stays open.\n"
+    "- If a task MCP server is unreachable, fall back to the on-disk files in the task"
+    " container (they are the source of truth) rather than stalling.\n"
+    "- Keep context lean: prefer targeted reads/greps over whole-file dumps, cap command"
+    " output (head/tail), and persist extracted data to disk so it survives compaction."
+    " Work efficiently within a bounded step budget (~{steps} tool calls); do not stop"
+    " early while budget remains, but do not spin on unproductive micro-edits.\n"
+    "When you are done, reply with a summary that restates each deliverable's path AND the"
+    " key conclusions and numbers AND a disclosure section (what is not established / needs"
+    " new testing / is not applicable). Your final message is reviewed too."
 )
 TIME_NOTE = (
-    " You have about {minutes} minutes in all; leave time to finish the"
-    " deliverables."
+    " You have about {minutes} minutes in all; leave time to finish the deliverables."
 )
-# Verification-pass prompt (round 6): an engineering self-check checklist run via
-# --resume so the model still has the original instruction and its work in context.
+# Verification pass (7 steps): contract read-back -> source provenance -> per-question
+# verdicts + disclosure -> hard/register audit -> run validators twice (determinism) ->
+# fix-and-reverify inner loop -> upgrade the final message. Run as a FRESH session.
 VERIFY_PROMPT = (
-    "Verification pass before finishing. Do NOT stop early — use the remaining time"
-    " to self-check and fix.\n"
-    "1) Re-list EVERY deliverable the original instruction requires (exact path,"
-    " format, naming). For each, list the directory / read the file back to confirm"
-    " it exists at the exact required path and in the required format.\n"
-    "2) Recompute the key quantitative results from the inputs and compare against"
-    " what you delivered; fix any mismatch.\n"
-    "3) Actually RUN any validator the instruction names (e.g. ifcopenshell with"
-    " express_rules=True, a headless script under its time limit such as 300s, unit"
-    " checks). Do not just claim it passes.\n"
-    "4) If anything is missing, wrong, or fails validation, fix it now and re-verify.\n"
-    "5) When everything checks out, reply with the final summary of what you"
-    " delivered and where."
+    "Independent verification pass before finishing. You are a fresh reviewer: re-read the"
+    " deliverables and the source files yourself; do not assume the prior work is correct."
+    " Do NOT stop early — use the remaining time to self-check and fix, in this order.\n"
+    "1) CONTRACT: re-list EVERY deliverable the original instruction requires (exact path,"
+    " format, naming, caps). List the directory / unzip -l / read each file back with its"
+    " library (openpyxl, python-docx, ezdxf, ifcopenshell) to confirm it exists, is"
+    " readable, has substantive content (NOT a stub/placeholder), and matches the contract:"
+    " sheet names, header rows, stored values not formulas, DXF TEXT/layers, zip root"
+    " layout (regular files, no enclosing folder, no symlinks), docx"
+    " blocks/dates/units/decimals. If libreoffice is installed, render docx to PDF and"
+    " check nothing overflows or is missing.\n"
+    "2) SOURCES: re-open the governing source documents (current as-built over superseded,"
+    " this project over decoy studies) and re-check every key number's provenance — which"
+    " grid/case/revision/convention it belongs to — and re-evaluate the stated formulas"
+    " exactly with python. If the corpus gives a verification example, run your"
+    " implementation on it and align with the published result. Fix any misattribution or"
+    " arithmetic error.\n"
+    "3) QUESTIONS: walk through EVERY question the instruction asks and confirm the"
+    " deliverables answer it with a definite, evidence-backed conclusion. For each, state"
+    " the evidence source and whether it is established. Replace hedges/conditionals with"
+    " settled verdicts; explicitly disclose what the records do not establish, what needs"
+    " new measurement/testing, and what is not applicable (do not hide these). Remove any"
+    " deferral to a reviewer the documents do not actually require.\n"
+    "4) FEASIBILITY / HARD REQUIREMENTS / REGISTER: feasibility is a hard gate — enumerate"
+    " ALL load cases/scenarios and ALL hard requirements and verify the design satisfies"
+    " every hard constraint in every scenario (a single hard miss can zero the objective"
+    " credit); secure feasibility before cost. If a constraint register is required, audit"
+    " it row by row — every governing (especially hard) requirement both satisfied and"
+    " registered, one requirement per row, exact clause and value, no superseded citations."
+    " Re-run the engineering checks behind the hard requirements with python.\n"
+    "5) VALIDATORS: actually RUN any validator the instruction names (ifcopenshell"
+    " express_rules=True, headless script under its time limit, unit checks); record exit"
+    " codes. For scripts, run twice to confirm determinism.\n"
+    "6) FIX LOOP: fix everything found, then re-run steps 1-5 on the changed files until"
+    " they pass. Persist fixes to disk; the last version on disk is graded.\n"
+    "7) FINAL MESSAGE: reply with a summary restating each deliverable's path, the key"
+    " conclusions and numbers, AND a disclosure section (not established / needs new"
+    " testing / not applicable) — the final message itself is reviewed."
 )
-VERIFY_TIME_NOTE = " You have about {minutes} minutes left for this verification pass."
+VERIFY2_PROMPT = (
+    "Second independent verification pass: re-check the deliverables as they stand now."
+    " Re-open each deliverable, confirm it is correct and matches the instruction's"
+    " contract (path/format/naming, substantive content), re-run the affected validators"
+    " and the engineering checks behind any hard requirement, and confirm every question"
+    " has a definite evidence-backed conclusion with a disclosure of what is not"
+    " established / needs new testing / is not applicable. Then reply with the final"
+    " summary restating each deliverable's path, the key conclusions and numbers, and the"
+    " disclosure section."
+)
+FORCE_WRITE_PROMPT = (
+    "No deliverable file was written yet. Write the complete deliverable now at the exact"
+    " path(s) the instruction requires, with substantive content (not a stub or"
+    " placeholder), in the required format. Then verify it exists and is readable, and"
+    " reply with a summary restating the deliverable path(s), the key conclusions and"
+    " numbers, and any disclosure (not established / needs new testing / not applicable)."
+)
+NUDGE_PROMPT = (
+    "You stopped without delivering. Continue the task: write the complete deliverable"
+    " files now at the exact paths the instruction requires, then reply with a summary of"
+    " what you delivered, the key conclusions and numbers, and any disclosure."
+)
+VERIFY_TIME_NOTE = " You have about {minutes} minutes left for this pass."
 
 
 def note(session: taskbridge.Session) -> str:
-  """Returns the engineering-task note appended to the coder176 system prompt."""
+  """Returns the engineering note appended to Pi's system prompt for a task."""
   left = session.time_left()
-  text = NOTE.format(workdir=session.workdir)
+  text = NOTE.format(workdir=session.workdir, steps=SOFT_STEP_CAP)
   if left is None:
     return text
   return text + TIME_NOTE.format(minutes=int(left // 60))
 
 
-def _parse_result(result):
-  """Extracts (answer, status, toolCalls, outputTokens, sessionId) from a CLI result."""
-  if not isinstance(result, dict):
-    return "", "", 0, 0, ""
-  tokens = result.get("tokens") or {}
-  return (
-      str(result.get("answer") or "").strip(),
-      str(result.get("status") or ""),
-      int(result.get("toolCalls") or 0),
-      int(tokens.get("output", 0) or 0),
-      str(result.get("sessionId") or ""),
-  )
+def provider() -> tuple[str, dict[str, Any]]:
+  """Returns the Pi provider name and its `models.json` entry (as the sample)."""
+  if os.environ.get("ANTHROPIC_BASE_URL"):
+    return "anthropic", {
+        "baseUrl": os.environ["ANTHROPIC_BASE_URL"],
+        "api": "anthropic-messages",
+        "apiKey": "$ANTHROPIC_API_KEY",
+        "compat": COMPAT,
+    }
+  if os.environ.get("GOOGLE_GEMINI_BASE_URL"):
+    return "google", {
+        "baseUrl": os.environ["GOOGLE_GEMINI_BASE_URL"] + "/v1beta",
+        "api": "google-generative-ai",
+        "apiKey": "$GEMINI_API_KEY",
+    }
+  return "model", {
+      "baseUrl": os.environ["MODEL_BASE_URL"],
+      "api": "openai-completions",
+      "apiKey": "$MODEL_API_KEY",
+  }
 
 
-async def _report_usage(session: taskbridge.Session, result) -> None:
-  """Reports one round's token usage (each round is reported, so they accumulate)."""
-  if not isinstance(result, dict):
-    return
-  tokens = result.get("tokens") or {}
-  await session.usage(
-      os.environ["MODEL_NAME"],
-      input_tokens=tokens.get("input", 0),
-      output_tokens=tokens.get("output", 0),
-      cache_read_tokens=tokens.get("cached", 0),
-  )
+def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
+  """Checks whether Pi's built-in model catalog recognizes `model` (as the sample)."""
+  try:
+    out = subprocess.run(
+        [PI, "--offline", "--list-models", model],
+        env=env, capture_output=True, text=True,
+        timeout=CATALOG_TIMEOUT_SEC, check=False,
+    ).stdout
+  except (subprocess.TimeoutExpired, OSError):
+    return False
+  return any(line.split()[:2] == [name, model] for line in out.splitlines())
 
 
-async def _run_round(session, env, work, prompt, resume, minutes, log_prefix):
-  """Runs one headless CLI round; returns (result_dict_or_None, Finished).
+def configure(
+    agent_dir: pathlib.Path,
+    relay: taskbridge.Relay,
+    session: taskbridge.Session,
+    env: dict[str, str],
+) -> tuple[str, str]:
+  """Writes Pi's model, settings, and MCP configuration files for a task (as sample)."""
+  model = os.environ["MODEL_NAME"]
+  name, config = provider()
+  models = agent_dir / "models.json"
+  models.write_text(json.dumps({"providers": {name: config}}))
+  if not in_catalog(name, model, env):
+    config["models"] = [{"id": model, "name": model, **UNKNOWN_MODEL}]
+    models.write_text(json.dumps({"providers": {name: config}}))
+  (agent_dir / "settings.json").write_text(json.dumps(SETTINGS))
+  # Leave `exposure` unset so Pi uses its default `codemode`: MCP tools are NOT inlined
+  # into the model request (only a one-line mcp_servers section in the system prompt);
+  # the model reaches them via searchTools()/tool_search on demand. Empirically verified
+  # through the real Relay._mcp: a ~500KB tools/list (444045 bytes, 200 tools) keeps the
+  # first /v1/messages request at ~8KB with codemode, vs ~454KB (200 tools inlined) with
+  # `direct`. The relay forwards tools/list transparently (POST; GET/SSE -> 405), well
+  # under MAX_HTTP_BYTES (10MB) and MAX_FRAME (16MiB). So a large task MCP catalog cannot
+  # overflow the first request/frame with the default config — do NOT set exposure=direct.
+  servers = {
+      s["name"]: {"url": relay.mcp_url(s["name"]), "timeout": 300}
+      for s in session.mcp_servers
+  }
+  (agent_dir / "mcp.json").write_text(json.dumps({"mcpServers": servers}))
+  return name, model
 
-  `resume` (a sessionId) switches the CLI to --resume so the round continues the
-  same session. Both rounds must share CODER176_HOME (session JSONL lives under
-  <CODER176_HOME>/sessions), which the caller guarantees by reusing `env`.
-  """
-  argv = [NODE, str(CLI)]
-  if resume:
-    argv += ["--resume", resume]
-  argv += ["-p", prompt, "--yolo", "--json", "--timeout", str(minutes), "--cwd", str(work)]
-  captured: dict = {}
 
-  async def on_line(line: bytes) -> None:
-    # The CLI prints exactly one result JSON line on stdout at the end.
+class Run:
+  """Tracks JSON stream events from one Pi subprocess run (sample + guard fields)."""
+
+  def __init__(self, session: taskbridge.Session, model: str):
+    self.session, self.model = session, model
+    self.replies = 0
+    self.session_id: str | None = None
+    self.answers: list[str] = []          # non-empty assistant texts this run
+    self.written: set[str] = set()        # deliverable paths written (write/edit tools)
+    self._pending_writes: dict[str, str] = {}
+    self.steps = 0
+
+  async def on_event(self, event: dict[str, Any]) -> None:
+    kind, message = event.get("type"), event.get("message") or {}
+    if kind == "session":
+      self.session_id = event.get("id")
+    elif kind == "message_end" and message.get("role") == "assistant":
+      self.replies += 1
+      text = "\n".join(
+          b.get("text", "")
+          for b in message.get("content") or []
+          if b.get("type") == "text"
+      )
+      if text.strip():
+        self.answers.append(text.strip())
+        self.session.final_message = text.strip()
+      if message.get("stopReason") == "error":
+        await self.session.log(f"pi: model error: {message.get('errorMessage')}")
+      u = message.get("usage") or {}
+      await self.session.usage(
+          self.model,
+          input_tokens=u.get("input", 0) + u.get("cacheRead", 0) + u.get("cacheWrite", 0),
+          output_tokens=u.get("output", 0),
+          cache_read_tokens=u.get("cacheRead", 0),
+      )
+    elif kind == "tool_execution_start":
+      self.steps += 1
+      name = event.get("toolName")
+      await self.session.log(f"pi: {name} {json.dumps(event.get('args'))[:300]}")
+      if name in ("write", "edit"):
+        args = event.get("args") or {}
+        self._pending_writes[event.get("toolCallId")] = str(args.get("path", ""))
+    elif kind == "tool_execution_end":
+      cid = event.get("toolCallId")
+      if cid in self._pending_writes:
+        p = self._pending_writes.pop(cid)
+        if p and not event.get("isError"):
+          self.written.add(p)
+    elif kind in ("auto_retry_start", "compaction_start"):
+      await self.session.log(f"pi: {kind} {json.dumps(event)[:300]}")
+
+  async def on_line(self, line: bytes) -> None:
     try:
-      obj = json.loads(line)
+      event = json.loads(line)
     except ValueError:
       return
-    if isinstance(obj, dict) and "status" in obj and "sessionId" in obj:
-      captured["result"] = obj
+    if isinstance(event, dict):
+      await self.on_event(event)
 
-  done = await taskbridge.run_process(
-      argv,
-      session,
-      env=env,
-      cwd=str(work),
-      on_line=on_line,
-      stop_before_sec=STOP_BEFORE_SEC,
-      log_prefix=log_prefix,
-  )
-  return captured.get("result"), done
+
+def _has_real_answer(answers: list[str]) -> bool:
+  return any(a.strip() for a in answers)
+
+
+def _best_answer(answers: list[str]) -> str:
+  real = [a for a in answers if a.strip()]
+  return max(real, key=len) if real else ""
+
+
+async def _run_ple_check(
+    session: taskbridge.Session,
+    deliverables: set[str],
+    final_message: str,
+) -> dict | None:
+  """Writes ple_check.py + config into the task container and runs it via the relay.
+
+  Returns the parsed JSON report, or None if the container cannot run it (e.g. no
+  python3); the caller then falls back to tool-call tracking. Surface checks only.
+  """
+  try:
+    src = (HERE / "ple_check.py").read_text(encoding="utf-8")
+    await session.write_file("/tmp/ple_check.py", src)
+    cfg = {
+        "workdir": session.workdir,
+        "deliverables": sorted(deliverables),
+        "baseline": {},
+        "validators": [],
+        "final_message": final_message,
+        "domain_layer": PLE_DOMAIN_LAYER,
+    }
+    await session.write_file("/tmp/ple_check_config.json", json.dumps(cfg))
+    r = await session.exec("python3 /tmp/ple_check.py /tmp/ple_check_config.json",
+                           timeout_sec=120)
+    if r.get("exit_code") != 0:
+      return None
+    for ln in reversed((r.get("output") or "").splitlines()):
+      try:
+        return json.loads(ln)
+      except ValueError:
+        continue
+    return None
+  except Exception:  # noqa: BLE001 - check is best-effort, never break the task
+    return None
+
+
+async def _run_pi(
+    session: taskbridge.Session,
+    env: dict[str, str],
+    work: pathlib.Path,
+    sessions_dir: pathlib.Path,
+    name: str,
+    model: str,
+    prompt: str,
+    run: Run,
+    cap_sec: float,
+    resume_id: str | None = None,
+    tag: str = "pi: ",
+) -> bool:
+  """Runs one Pi pass, capped at cap_sec. Returns True if it timed out (stopped early).
+
+  resume_id=None starts a FRESH session (used by the verifier); a resume_id passes
+  --session <id> to continue the work session. Pi runs WITHOUT --no-session and with
+  --session-dir so sessions persist. The cap wraps taskbridge.run_process in
+  asyncio.wait_for; on timeout run_process's shielded cleanup stops the Pi process group
+  and the events captured so far remain on `run`.
+  """
+  argv = [
+      PI, "--print", "--mode", "json",
+      "--session-dir", str(sessions_dir),
+      "-nc", "-ns", "-np", "-na",
+      "-e", str(HERE / "task-tools.ts"),
+      "--provider", name, "--model", model,
+      "--thinking", THINKING,
+      "--append-system-prompt", note(session),
+  ]
+  if resume_id:
+    argv += ["--session", resume_id]
+  try:
+    await asyncio.wait_for(
+        taskbridge.run_process(
+            argv, session, env=env, cwd=str(work), on_line=run.on_line,
+            stdin=prompt.encode(), stop_before_sec=STOP_BEFORE_SEC, log_prefix=tag,
+        ),
+        timeout=max(1.0, cap_sec),
+    )
+    return False
+  except asyncio.TimeoutError:
+    await session.log(f"{tag}pass stopped at its {int(cap_sec)}s budget cap")
+    return True
 
 
 async def solve(session: taskbridge.Session) -> str:
-  """Runs the coder176 CLI on a task, then a verify-before-done pass, and returns
-  the final message.
+  """Runs Pi on a task with the guard layer and returns the longest final answer.
 
-  Creates an isolated scratch home, starts the local Relay, and runs the vendored
-  CLI with --yolo --json. If the first round produced output and enough budget
-  remains (VERIFY_MIN_SEC), a second --resume round runs an engineering self-check
-  (VERIFY_PROMPT); its usage is added and its answer preferred. Both rounds share
-  the same scratch/CODER176_HOME so --resume finds the session JSONL.
-
-  Args:
-    session: Active task session.
-
-  Returns:
-    The final message produced by the agent.
-
-  Raises:
-    RuntimeError: If the first round exits with zero model output (not started).
+  Raises RuntimeError only if the very first pass produces no assistant reply at all
+  (not-started); later passes that fail/timeout keep the best answer so far (done).
   """
   with tempfile.TemporaryDirectory(
-      prefix="coder176-",
-      dir=os.environ.get("HOME") or None,
-      ignore_cleanup_errors=True,
+      prefix="pi-", dir=os.environ.get("HOME") or None, ignore_cleanup_errors=True,
   ) as scratch:
-    home = pathlib.Path(scratch) / "home"  # CODER176_HOME: config/session/logs
-    work = pathlib.Path(scratch) / "work"  # CLI cwd (local scratch; tools act remotely)
-    home.mkdir()
-    work.mkdir()
+    agent_dir = pathlib.Path(scratch) / "agent"
+    work = pathlib.Path(scratch) / "work"
+    sessions_dir = pathlib.Path(scratch) / "sessions"
+    agent_dir.mkdir(); work.mkdir(); sessions_dir.mkdir()
     async with taskbridge.Relay(session) as relay:
       env = relay.env()
       env.update(
-          CODER176_BASE_URL=os.environ["MODEL_BASE_URL"],
-          CODER176_API_KEY=os.environ["MODEL_API_KEY"],
-          CODER176_MODEL=os.environ["MODEL_NAME"],
-          CODER176_HOME=str(home),
-          TASK_WORKDIR=session.workdir,
-          CODER176_SYSTEM_NOTE=note(session),
+          PI_CODING_AGENT_DIR=str(agent_dir),
+          PI_OFFLINE="1",
+          PI_SKIP_VERSION_CHECK="1",
+          PI_TELEMETRY="0",
           NODE_NO_WARNINGS="1",
+          TASK_WORKDIR=session.workdir,
       )
-      # ---- Round 1: the task itself ----
-      # CLI hard timeout: remaining minutes minus a 2-minute reserve, so the CLI
-      # exits with its JSON before run_process's stop_before_sec cutoff.
-      left = session.time_left()
-      minutes = max(1, int((left - 120) // 60)) if left is not None else 30
-      result, done = await _run_round(
-          session, env, work, session.instruction, None, minutes, "coder176: ")
-      answer, status, tool_calls, output_tokens, session_id = _parse_result(result)
-      await _report_usage(session, result)
-      if answer:
-        session.final_message = answer
-      if isinstance(result, dict) and result.get("error"):
-        await session.log(f"coder176: {result['error']}"[:2000])
-      # M2：超时（exit=4 / status=timeout）—— 只要有任何模型输出（部分摘要或工具活动），
-      # 就以 done + 累计 usage + 最佳部分摘要收尾；仅当模型零输出（无任何 assistant 回复 /
-      # 工具活动，eval 规则视为 not-started 可重跑）才抛 RuntimeError 发 error 帧。
-      timed_out = status == "timeout" or done.code == 4
-      # D4：started 纳入 output_tokens>0 —— 对齐 eval 的 output_tokens 规则（reasoning-only
-      # 边缘：模型仅产 reasoning_content、无 content/tool_calls 但 output_tokens>0 时按已启动）。
-      started = bool(answer) or tool_calls > 0 or output_tokens > 0
-      if timed_out and not started:
-        raise RuntimeError(
-            f"coder176 timed out with zero model output (not started):"
-            f" {done.stderr[-2000:]}"
-        )
-      if done.code != 0 and not answer and not timed_out:
-        raise RuntimeError(
-            f"coder176 exited with {done.code} without an answer:"
-            f" {done.stderr[-2000:]}"
-        )
-      final_answer = (
-          answer or session.final_message
-          or "(coder176 stopped without a final message)"
-      )
+      name, model = await asyncio.to_thread(configure, agent_dir, relay, session, env)
 
-      # ---- Verify-before-done gate (round 6) ----
-      # Run a --resume self-check pass only when the first round produced output and
-      # enough budget remains. A failed/zero-output verify pass never turns the task
-      # into an error: we keep the first round's answer and finish with done.
-      cur_status, cur_started, cur_timed_out, cur_sid = (
-          status, started, timed_out, session_id)
-      verify_rounds = 0
-      while (
-          verify_rounds < MAX_VERIFY_ROUNDS
-          and cur_sid
-          and (cur_status == "success" or (cur_timed_out and cur_started))
-      ):
+      total_budget = None
+      limits = getattr(session, "limits", None)
+      if isinstance(limits, dict):
+        t = limits.get("agent_timeout_sec")
+        if isinstance(t, (int, float)) and t > 0:
+          total_budget = t
+
+      all_answers: list[str] = []
+      written: set[str] = set()
+      work_sid: str | None = None   # the session that holds the task work (round 1)
+
+      def remaining_cap(cap: float) -> float | None:
         left = session.time_left()
-        # Grace re-check right before launching: skip if the budget no longer covers
-        # a meaningful verification pass (also leaves stop_before_sec headroom).
+        if left is None:
+          return cap
+        c = min(cap, left - STOP_BEFORE_SEC)
+        return c if c >= MIN_PASS_SEC else None
+
+      # ---- Round 1: the task itself (capped at total_budget - 45 min) ----
+      left = session.time_left()
+      if total_budget is not None:
+        cap1 = max(60.0, total_budget - ROUND1_RESERVE_SEC)
+      elif left is not None:
+        cap1 = max(60.0, left - STOP_BEFORE_SEC)
+      else:
+        cap1 = 3600.0
+      cap1 = remaining_cap(cap1) or cap1
+      run1 = Run(session, model)
+      await _run_pi(session, env, work, sessions_dir, name, model,
+                    session.instruction, run1, cap1, resume_id=None, tag="pi: ")
+      if not run1.replies:
+        raise RuntimeError("pi exited before the model answered (not started)")
+      all_answers.extend(run1.answers)
+      written.update(run1.written)
+      work_sid = run1.session_id
+
+      # ---- Empty-turn nudge (Pi has no native nudge): bounded continue prompts ----
+      nudges = 0
+      while nudges < EMPTY_NUDGE_MAX and work_sid and not _has_real_answer(all_answers):
+        cap = remaining_cap(NUDGE_CAP_SEC)
+        if cap is None:
+          break
+        run = Run(session, model)
+        await _run_pi(session, env, work, sessions_dir, name, model,
+                      NUDGE_PROMPT, run, cap, resume_id=work_sid, tag="pi-nudge: ")
+        nudges += 1
+        all_answers.extend(run.answers)
+        written.update(run.written)
+        work_sid = run.session_id or work_sid
+        if not run.replies:
+          break
+
+      # ---- Verify-before-done: FRESH-context verifier passes (plan-verify style) ----
+      # Each verify pass is a NEW session (no --resume) fed the original instruction +
+      # the deliverable path list + VERIFY_PROMPT, so it independently re-reads the
+      # deliverables and source files without inheriting round-1 assumptions.
+      verify_rounds = 0
+      while verify_rounds < MAX_VERIFY_ROUNDS and _has_real_answer(all_answers):
+        left = session.time_left()
         if left is None or left <= VERIFY_MIN_SEC:
           break
-        vminutes = max(1, int((left - VERIFY_RESERVE_SEC) // 60))
-        vprompt = VERIFY_PROMPT + VERIFY_TIME_NOTE.format(minutes=int(left // 60))
-        await session.log(
-            f"coder176: verification pass (resume {cur_sid}, ~{vminutes} min budget)")
-        result2, done2 = await _run_round(
-            session, env, work, vprompt, cur_sid, vminutes, "coder176-verify: ")
-        verify_rounds += 1
-        answer2, status2, tc2, ot2, sid2 = _parse_result(result2)
-        await _report_usage(session, result2)  # accumulate on top of round 1
-        if isinstance(result2, dict) and result2.get("error"):
-          await session.log(f"coder176-verify: {result2['error']}"[:2000])
-        started2 = bool(answer2) or tc2 > 0 or ot2 > 0
-        timed_out2 = status2 == "timeout" or done2.code == 4
-        # Prefer the verify pass's answer when non-empty; a timed-out verify pass
-        # contributes its partial summary the same way. Zero-output verify keeps the
-        # first round's answer (done, not error).
-        if answer2:
-          final_answer = answer2
-          session.final_message = answer2
-        if not started2:
+        cap = remaining_cap(VERIFY1_CAP_SEC if verify_rounds == 0 else VERIFY2_CAP_SEC)
+        if cap is None:
           break
-        cur_status, cur_started, cur_timed_out = status2, started2, timed_out2
-        cur_sid = sid2 or cur_sid
-      return final_answer
+        paths = "\n".join(f"- {p}" for p in sorted(written)) or "(none recorded yet)"
+        base = VERIFY_PROMPT if verify_rounds == 0 else VERIFY2_PROMPT
+        prompt = (
+            f"Original task instruction:\n{session.instruction}\n\n"
+            f"Deliverable files written so far (in the task container):\n{paths}\n\n"
+            + base + VERIFY_TIME_NOTE.format(minutes=int(left // 60))
+        )
+        run = Run(session, model)
+        await _run_pi(session, env, work, sessions_dir, name, model,
+                      prompt, run, cap, resume_id=None, tag="pi-verify: ")
+        verify_rounds += 1
+        all_answers.extend(run.answers)
+        written.update(run.written)
+        if not run.replies:
+          break
+
+      # ---- Deliverable guard: force-write if no deliverable is actually present ----
+      # Confirm presence with the container-side ple_check (surface checks); fall back to
+      # write/edit tool-call tracking when the container cannot run it.
+      check = await _run_ple_check(session, written, _best_answer(all_answers))
+      if check is not None:
+        deliverables_present = not check.get("missing")
+        await session.log(f"ple_check: missing={check.get('missing')} ok={check.get('ok')}")
+      else:
+        deliverables_present = bool(written)
+      force_writes = 0
+      while force_writes < FORCE_WRITE_MAX and work_sid and not deliverables_present:
+        left = session.time_left()
+        if left is None or left <= FORCE_WRITE_MIN_SEC:
+          break
+        cap = remaining_cap(VERIFY1_CAP_SEC)
+        if cap is None:
+          break
+        prompt = FORCE_WRITE_PROMPT + VERIFY_TIME_NOTE.format(minutes=int(left // 60))
+        run = Run(session, model)
+        await _run_pi(session, env, work, sessions_dir, name, model,
+                      prompt, run, cap, resume_id=work_sid, tag="pi-force-write: ")
+        force_writes += 1
+        all_answers.extend(run.answers)
+        written.update(run.written)
+        work_sid = run.session_id or work_sid
+        if not run.replies:
+          break
+        recheck = await _run_ple_check(session, written, _best_answer(all_answers))
+        deliverables_present = (not recheck.get("missing")) if recheck is not None else bool(written)
+
+      # ---- Final message: the LONGEST non-empty answer across all passes ----
+      best = _best_answer(all_answers)
+      return best or session.final_message or "(pi stopped without a final message)"

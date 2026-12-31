@@ -2,122 +2,137 @@
 
 Agent harness entry for the Kaggle competition
 [Google - Agent Harness on Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam)
-(PLE, deadline 2027-01-05).
+(PLE). Target: leaderboard top.
 
-The harness drives the **coder176** agent core (嵩码176, a minimalist local-first
-AI coding agent) through the PLE serve protocol: a WebSocket server receives each
-engineering task, and the agent's file/shell tools act on the isolated task
-container through the evaluator's `exec` / `read_file` / `write_file` requests.
-Model calls go to the Google-sponsored endpoint injected via `MODEL_BASE_URL`
-(OpenAI-compatible, `.../v1`), declared as `google-cloud/gemini-4-neon`.
+**Engine: the official [pi-opus](https://github.com/google-research/ple) adapter base
+(Pi coding agent, `@earendil-works/pi-coding-agent` pinned to `1.1.0`) plus a harness
+guard layer.** Declared model `google-cloud/claude-opus-5-5`, which uses Pi's native
+`anthropic` provider (it handles `cache_control` and thinking blocks itself, avoiding the
+Gemini `UNKNOWN_MODEL` fallback and the Opus cache pitfalls). The earlier in-house
+coder176 kernel is retained under [`agent/`](agent/) **only as an ablation baseline**
+(batch A mean 0.255); it is not the submitted engine.
 
 ## How it works
 
-- `serve.py` starts `taskbridge.run(harness.solve)` on `$PORT` (one WebSocket
-  session per task).
-- `harness.py` creates a per-task scratch home, starts a local `taskbridge.Relay`,
-  and runs the vendored CLI headless:
-  `node agent/cli/coder176.mjs -p <instruction> --yolo --json --timeout <minutes>`.
-  The evaluator's model env (`MODEL_BASE_URL` / `MODEL_API_KEY` / `MODEL_NAME`) is
-  mapped to the core's env provider (`CODER176_BASE_URL` / `CODER176_API_KEY` /
-  `CODER176_MODEL`); `CODER176_HOME` isolates config/session/logs. No config file
-  or stored credential is used, and no key is committed.
-- **Relay mode** (`agent/cli/lib/relay.mjs`, enabled by `TASK_RELAY_URL`): the
-  core's `file_read` / `file_write` / `file_edit` / `grep` / `glob` / `run_command`
-  tools are routed through the Relay to the task container at `TASK_WORKDIR`.
-  `run_command` prefixes `cd '<TASK_WORKDIR>'`; `grep`/`glob` list files with a
-  remote `find` and reuse the core's local regex/ReDoS-safe matching pipeline.
-  The danger gate auto-passes in relay mode (the task container is an isolated
-  sandbox); output and timeout clamps are kept. **In local mode (no
-  `TASK_RELAY_URL`) the remaining tools' behavior is preserved verbatim** — the
-  danger gate, path-boundary gates, permission gate and limits are unchanged;
-  `deploy_submit` and `cnb` are trimmed in both modes.
-- The CLI's single-line result JSON supplies token usage (reported via
-  `session.usage`) and the final answer (returned as `done.final_message`).
-- **Model-call reliability** (in `agent/cli/lib/agent.mjs`; applies to **both local
-  and relay modes**, since it is the shared model loop): transient failures
-  (429 / 408 / 409 / 5xx / network errors / a stream cut before `finish_reason`)
-  are retried with exponential backoff (5s→2min, up to 5 times), discarding the
-  failed attempt's partial output; a plain 400 is not retried. On a 400 that
-  reports the context window is full — recognized across gateway wordings
-  (`context length/window`, `Range of input length …`, `input too long`,
-  `reduce the length`, `too many tokens`, `context_length_exceeded`, …) — the
-  older half of long tool outputs is trimmed to 1000 chars and the call retried
-  once; if it still overflows, a no-tools wrap-up summary finishes the task
-  (`done`). On timeout the accumulated usage and the best partial summary are
-  still emitted (`status=timeout`), and the harness finishes with `done` unless
-  the model produced zero output.
-- **Vision channel** (`file_read` on images; applies to **both modes**): reading
-  an image (`.png` / `.jpg` / `.jpeg` / `.gif` / `.webp`, ≤8MB) queues it and
-  returns a short text placeholder instead of base64 garbage; the next model call
-  attaches the queued images as an OpenAI multimodal `user` message (`image_url`
-  data URIs, ≤16MB total per request). If the model rejects image input (a 400),
-  the images are dropped to a text note and the task continues. Set
-  `CODER176_VISION=0` to disable the channel (pure text).
-- **Engineering system note** (`CODER176_SYSTEM_NOTE`): the harness injects a
-  workflow note — inventory all inputs first; check units/conversions explicitly;
-  cite standard provisions by clause; deliverables at the exact required
-  path/format/name; recompute quantitative results; actually run any named
-  validator; don't stop early while budget remains; read drawing/image inputs via
-  `file_read` (vision channel).
-- **Verify-before-done gate** (`harness.py`): after the first round, if it produced
-  output and at least `VERIFY_MIN_SEC` (default 1200s) remains, a second
-  `--resume <sessionId>` round runs an engineering self-check (`VERIFY_PROMPT`):
-  re-list and read back every required deliverable, recompute key results, actually
-  run the instruction's named validators, and fix any gap before the final summary.
-  Both rounds share the same scratch `CODER176_HOME` so `--resume` finds the session
-  JSONL. The verify round's usage is added on top; its answer is preferred when
-  non-empty. A zero-output or timed-out verify pass never turns the task into an
-  error — the first round's answer (or the verify partial summary) is kept and the
-  task finishes with `done`. At most `MAX_VERIFY_ROUNDS` (default 1) verify passes;
-  if the budget is below `VERIFY_MIN_SEC` the gate is skipped.
+`serve.py` starts `taskbridge.run(harness.solve)` on `$PORT` (one WebSocket session per
+task). For each task, `harness.py`:
 
-## Provenance
+1. Starts a local `taskbridge.Relay` so Pi reaches the task container over HTTP.
+2. Writes per-task Pi config (`models.json`, `settings.json`, `mcp.json` pointing at the
+   relay URLs of the task's MCP servers).
+3. Runs Pi headless (`--print --mode json`) with the instruction on stdin. Pi's own loop
+   handles model calls, tool execution, retries and context compaction. `task-tools.ts`
+   routes Pi's `read`/`write`/`edit`/`bash` tools into the task container (the `read` tool
+   shows images natively).
+4. Streams Pi's JSON events into `log`/`usage` messages.
 
-- The agent core is extracted from [coder176](https://cnb.cool/TJ-coding/Coder176)
-  (v0.75.3 line) with the copyright owner's authorization, relicensed here under
-  the pure MIT license of this repository. The upstream product repository keeps
-  its own license terms; this entry is a competition-specific extraction. The
-  `deploy_submit` (root keeper) and `cnb` tools are trimmed from the vendored core
-  as they are out of scope for the competition.
-- `taskbridge.py` and protocol reference code come from
-  [google-research/ple](https://github.com/google-research/ple)
-  (`sample_submissions/`), Apache-2.0, headers retained.
+### Guard layer (on top of the sample)
+
+- **Engineering system note** (`--append-system-prompt`): inventory inputs first;
+  identify governing vs superseded sources and prefer the current as-built record over
+  decoys; probe library availability; **feasibility is a hard gate** (enumerate every
+  load case/scenario × every hard constraint, feasibility before cost); run any published
+  verification example before trusting the analysis; compute with code; read each image
+  once and transcribe to disk (never re-read); register every governing hard requirement
+  by clause; write a first complete version of every deliverable early (never a stub);
+  honor format contracts (xlsx stored values, DXF TEXT, zip flat, docx blocks); actually
+  run named validators (bash ≤600s); answer every question with a definite conclusion and
+  **disclose what is not established / needs new testing / is not applicable**; restates
+  key conclusions + numbers + disclosure in the final message.
+- **Verify-before-done (fresh-context verifier, plan-verify style):** after round 1, up to
+  `MAX_VERIFY_ROUNDS=2` passes run as **new Pi sessions** (no `--resume`, so round-1
+  assumptions cannot bias them), each fed the original instruction + the deliverable path
+  list + a 7-step `VERIFY_PROMPT` (contract read-back → source provenance → per-question
+  verdicts + disclosure → hard/register audit → run validators twice for determinism →
+  fix-and-reverify loop → upgrade the final message). Budget caps: round 1 ≤ total−45min,
+  verify1 ≤ 30min, verify2 ≤ 15min; Pi is stopped 90s before the deadline.
+- **Final message = the longest non-empty answer** across passes (a terse verify diff must
+  not overwrite a complete conclusion).
+- **Deliverable guard:** parses Pi `write`/`edit` tool calls and runs the container-side
+  [`ple_check.py`](ple_check.py) (five deterministic surface checks: existence, modified,
+  parseable, named validators, final message). If no deliverable is present and budget
+  remains, a force-write pass runs (`FORCE_WRITE_MAX=1`); still empty → `done` with the
+  best summary. `ple_check` only does contract / dimensional-sanity / list-reconciliation
+  — it never impersonates the grader nor recomputes grader-visible engineering quantities.
+  Its parseable/validator增强 checks are gated by `PLE_DOMAIN_LAYER` (default off until
+  Gate C passes).
+- **Empty-turn nudge** (Pi 1.1.0 has none native): bounded continue prompts (≤2).
+- **Soft step budget** (~250) via the note + per-round timing caps (Pi has no `maxTurns`).
+- **MCP fallback:** if a task MCP server is unreachable, the note directs the model to the
+  on-disk files (source of truth) rather than stalling.
+
+`THINKING` defaults to `high` (conservative blind-submit mitigation); `PLE_THINKING`
+overrides. `SETTINGS` keeps `cacheWarming: streaming`, `httpIdleTimeoutMs: 3.6M`, and
+8 retries. For a model Pi's catalog does not know, `UNKNOWN_MODEL` declares
+`reasoning: true` (required — the anthropic provider gates thinking blocks on
+`model.reasoning`; without it `--thinking` is clamped to off and the request carries
+`thinking=null`, empirically observed) and `input: ["text","image"]` (the read tool's
+native vision). With no `thinkingLevelMap`, level `high` stays available while `max`
+would be clamped away, so `high` is the robust non-catalog default; the thinking budget
+is clamped to `maxTokens-1024` (high → 15360 < 16384, verified sent).
+
+**MCP catalog size (empirically verified through the real `taskbridge.Relay._mcp`):** a
+~500KB `tools/list` (444045 bytes, 200 tools) forwards transparently (POST; GET/SSE →
+405), well under `MAX_HTTP_BYTES` (10MB) and `MAX_FRAME` (16MiB). Pi's default `codemode`
+exposure keeps MCP tools OUT of the model request (only a one-line `mcp_servers` system
+section; tools reached via `searchTools()`/`tool_search` on demand): the first
+`/v1/messages` request stays ~8KB regardless of catalog size. Setting `exposure: direct`
+instead inlines all tools (~454KB for 200 tools) — the risky path. `configure()` therefore
+leaves `exposure` unset (codemode) so a large task MCP catalog cannot overflow the first
+request/frame.
+
+## Local calibration / disclosure (important)
+
+- The declared model `google-cloud/claude-opus-5-5` is **not run locally** (no high-tier
+  gateway access). For local smoke/calibration a dev-only mapping proxy
+  (`model_proxy_local.py`, extended with an Anthropic `/v1/messages` passthrough) maps the
+  declared name to a personal backend (`anthropic/v_model/qwen-max`, or
+  `anthropic/v_model/deepseek-v4-flash` via `PROXY_UPSTREAM_MODEL`). This proxy is never
+  used in Stage 2 (Google supplies the real gateway).
+- The local **judge is `qwen-max`, not the official Opus judge**, so local rubric scores
+  are only directional.
+- Mitigations for the blind submit: conservative thinking level, and the guard layer is
+  kept verbatim-aligned with the official reference where possible.
+
+## Red lines
+
+- The harness **never reads its own `artifacts/`** at build or run time (disk, git history
+  or network) — that breaks competition rules (docs/artifacts.md). Dev grader sources are
+  for offline diagnosis only and are never copied into the harness.
+- `taskbridge.py` is byte-identical to the official sample.
+
+## Release gates (schedule)
+
+| Gate | When (UTC) | Criterion |
+|---|---|---|
+| A | 01-01 00:00 | cold-build `kit check` → "ready to submit" |
+| B | 01-01 12:00 | quick panel ≥5/6 tasks `done` |
+| C | 01-02 06:00 | `PLE_DOMAIN_LAYER` switch-group not worse than −0.03 |
+| Freeze | 01-02 12:00 | final commit |
 
 ## Layout
 
 ```
-submission.yaml      install + serve commands, declared google-cloud model
+submission.yaml      install (npm ci + uv venv) + serve; declared claude-opus-5-5
 serve.py             WebSocket entrypoint (taskbridge.run)
-harness.py           per-task coder176 session management (Relay + headless CLI)
-taskbridge.py        serve protocol + local HTTP relay (Apache-2.0, Google)
-agent/               vendored coder176 agent core (MIT, zero npm dependencies)
-  cli/coder176.mjs     headless/interactive entry
-  cli/lib/*.mjs        agent loop, tools, relay mode, config, session, proc, ...
-  src/shared/toolcore/*.gen.mjs   shared path/edit/danger/limits/glob logic
-  src/shared/childEnv.mjs         child-env credential stripping (types stripped)
-artifacts/           dev-set outputs exported by eval/run.py (added later)
+harness.py           Pi config + guard layer (verify / deliverable / nudge / caps)
+task-tools.ts        Pi extension routing read/write/edit/bash to the task container
+taskbridge.py        serve protocol + local HTTP relay (official, byte-identical)
+ple_check.py         container-side deterministic surface checks (written via relay)
+package.json / package-lock.json   pinned Pi 1.1.0
+requirements.txt     websockets (pinned)
+agent/               coder176 ablation baseline (batch A 0.255), NOT the submitted engine
+artifacts/           dev-set outputs (coverage-first merge; never drop a task folder)
 ```
 
-The core needs only Node (>=22.18, provided by the builder image) and the Python
-`websockets` package; there is no `npm ci` step.
+## Provenance & License
 
-## Status
-
-- Vendored core extracted, relay mode implemented, Python shell wired.
-- Local smoke tests pass (no Docker): a mock OpenAI SSE endpoint plus a mock /
-  real `taskbridge.Relay` drive the CLI end-to-end in both local and relay modes;
-  all six tools act on the simulated task container and the result JSON is parsed.
-- `gitleaks dir` reports no secrets; all files are LF, UTF-8 without BOM.
-- Not yet run through `kit check` / the dev set (`artifacts/` pending).
-
-## Local development
-
-See the [PLE kit](https://github.com/google-research/ple) for `kit check` and
-`eval/run.py`. On Windows, run the kit inside WSL 2 with the repository on the
-Linux filesystem. Model keys and `HF_TOKEN` live in an env file outside this
-repository (`--env-file`), never committed.
-
-## License
-
-MIT (this repository). Files carrying an Apache-2.0 header remain Apache-2.0.
+- Base adapter (`serve.py`, `taskbridge.py`, `task-tools.ts`, `package*.json`,
+  `requirements.txt`, `submission.yaml` skeleton) from
+  [google-research/ple](https://github.com/google-research/ple) `sample_submissions/pi-opus`,
+  Apache-2.0, headers retained. The guard layer in `harness.py` and `ple_check.py` are
+  this entry's additions.
+- `agent/` is extracted from [coder176](https://cnb.cool/TJ-coding/Coder176) (v0.75.3 line)
+  with the copyright owner's authorization, under this repository's MIT license; kept only
+  as an ablation baseline.
+- MIT (this repository). Files carrying an Apache-2.0 header remain Apache-2.0.
