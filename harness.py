@@ -118,7 +118,7 @@ EMPTY_NUDGE_MAX = 2           # empty/placeholder continue prompts (Pi has none 
 NUDGE_CAP_SEC = 1200          # per nudge pass cap
 SOFT_STEP_CAP = 250           # advisory step budget (note + timing caps enforce)
 MIN_PASS_SEC = 60             # skip a follow-up pass when less than this remains
-# Domain增强 gate: ple_check checks 3/4 (parseable / named validators) and any domain
+# Domain-enhancement gate: ple_check checks 3/4 (parseable / named validators) and any domain
 # helper stay OFF until Gate C (01-02 06:00 switch-group not worse than -0.03) passes.
 PLE_DOMAIN_LAYER = os.environ.get("PLE_DOMAIN_LAYER", "0") == "1"
 
@@ -195,6 +195,10 @@ NOTE = (
     " output (head/tail), and persist extracted data to disk so it survives compaction."
     " Work efficiently within a bounded step budget (~{steps} tool calls); do not stop"
     " early while budget remains, but do not spin on unproductive micro-edits.\n"
+    "- LANGUAGE: write EVERY deliverable, notes file, and your final summary in English"
+    " (the instruction's language), using the instruction's terminology, units and clause"
+    " citations. The rubric judge and the automated checks read English artifacts; a"
+    " non-English deliverable or summary risks losing credit even when technically correct.\n"
     "When you are done, reply with a summary that restates each deliverable's path AND the"
     " key conclusions and numbers AND a disclosure section (what is not established / needs"
     " new testing / is not applicable). Your final message is reviewed too."
@@ -241,7 +245,7 @@ VERIFY_PROMPT = (
     " codes. For scripts, run twice to confirm determinism.\n"
     "6) FIX LOOP: fix everything found, then re-run steps 1-5 on the changed files until"
     " they pass. Persist fixes to disk; the last version on disk is graded.\n"
-    "7) FINAL MESSAGE: reply with a summary restating each deliverable's path, the key"
+    "7) FINAL MESSAGE: reply in English with a summary restating each deliverable's path, the key"
     " conclusions and numbers, AND a disclosure section (not established / needs new"
     " testing / not applicable) — the final message itself is reviewed."
 )

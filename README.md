@@ -54,7 +54,7 @@ task). For each task, `harness.py`:
   remains, a force-write pass runs (`FORCE_WRITE_MAX=1`); still empty → `done` with the
   best summary. `ple_check` only does contract / dimensional-sanity / list-reconciliation
   — it never impersonates the grader nor recomputes grader-visible engineering quantities.
-  Its parseable/validator增强 checks are gated by `PLE_DOMAIN_LAYER` (default off until
+  Its parseable/validator-enhancement checks are gated by `PLE_DOMAIN_LAYER` (default off until
   Gate C passes).
 - **Empty-turn nudge** (Pi 1.1.0 has none native): bounded continue prompts (≤2).
 - **Soft step budget** (~250) via the note + per-round timing caps (Pi has no `maxTurns`).

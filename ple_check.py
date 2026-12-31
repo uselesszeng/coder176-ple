@@ -15,7 +15,7 @@ contract / dimensional-sanity / list-reconciliation checks. It MUST NOT imperson
 grader and MUST NOT recompute grader-visible engineering quantities (a model-built
 clash/coverage checker got 4/4 criteria wrong). It prints raw metadata and observable
 surface quantities only — no task conventions, no answers, no engineering re-derivation.
-Checks 3 and 4 (the domain增强 items) are gated by config.domain_layer (PLE_DOMAIN_LAYER,
+Checks 3 and 4 (the domain-enhancement items) are gated by config.domain_layer (PLE_DOMAIN_LAYER,
 default off until Gate C passes).
 
 Stdlib only; check 3 opportunistically uses whatever library is installed in the task
