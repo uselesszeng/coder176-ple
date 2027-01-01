@@ -1,17 +1,30 @@
-The deliverable is complete and fully validated. Final summary:
+Second verification pass complete. The submission was re-opened, re-validated, and several stale artifacts found and fixed in place.
 
-## Delivered
+## Deliverable
+**`/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`** — 7 flat files, all re-parsed and re-verified:
+1. `flush_plan.csv` — 52 rows (8 circuits × 7 stages; HYDRO only on C3/C5/C6/C7)
+2. `chemistry_plan.csv` — 36 dosing rows, per-row package rounding, no pooling
+3. `acceptance_matrix.csv` — 108 rows covering RINSE / PASSIVATION / DISCHARGE / TURNOVER gates per circuit
+4. `schedule.csv` — 64 activities, all predecessor refs now resolve to real activity ids
+5. `resources.json` — skid_assignment, water/discharge profiles, power_check, chemical_orders (with lead_days/order_by_day), cost with total_usd
+6. `constraint_register.csv` — 104 rows, every document cell cites a current adopted document
+7. `MOP.md` — narrative + design basis, 8 `GOVERNING CONSTRAINT` lines, conflicts/defects, HazCom safety section, disclosures
 
-**`output/submission.zip`** (25.6 KB, 7 files, integrity-checked) at `/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`:
+## What this pass fixed
+- **Stale MOP narrative** (lane plan, hydraulic notes, §6 note described an old schedule: 238 gpm C8, h1025, day-28/35 fills, only 2 cascades) — rewritten to match the actual schedule.
+- **Stale register values**: R104 balance → 619,456 = 534,947 + 84,509 gal; R45 sewer volume → 349,067; R19 → declared 152 gpm; R43 → all five cascades.
+- **Superseded-citation risk**: SW-03 rows now name "SW-03 Rev B" in the document cell, with the clause noting Rev A limits kept in force by Rev B cl.3.
+- **Dangling predecessors** to split stages expanded to actual sub-activity ids.
 
-1. **`flush_plan.csv`** (61 rows) — all 8 circuits × 7 stages, with Colebrook-White hydraulics per DOE-HDBK conventions (single-leg main path at total flow, per-skid hose/strainer losses, curve-interpolated head), governing segments at lowest leg velocity, spec cl.3.9 water/effluent accounting, C6→C7 cascade, per-discharge-batch SEWER/HAUL routing, RETAIN_AND_TOP_UP turnover on all circuits, zero-duration HYDRO rows for the four accepted tests and 2 h/127.5 psig retests for C3/C5/C6/C7 (their cited charts TR-0414/16/17/18 are missing from the records — 01 91 13 cl.1.3).
-2. **`chemistry_plan.csv`** (48 rows) — CL-100/CL-210 volumetric cleaning on V_s, PD-45 at 5 ppm active, polysilicate-azole programme (required for C6 aluminium; admissible elsewhere per cl.3.5 paragraph-over-table rule), passivation 40 ppm SiO₂ + 10 ppm TTA per Tables 5-14/5-15, 14-day (336 h) film hold, maintenance 80 ppm SiO₂ per cl.6-2.2.5, RETAIN increments with absolute targets, whole-package rounding per row.
-3. **`acceptance_matrix.csv`** (108 rows) — RINSE (conductivity ≤676.5 µS/cm, pH 7.5–7.9 intersection band), PASSIVATION (residual + pH), DISCHARGE (pH 6.0–9.0, ≤104 °F), TURNOVER (residual, bacteria <10³ CFU/ml, pH), each with document + clause.
-4. **`schedule.csv`** (57 activities) — resource-feasible (no crew/skid overlaps, FS-1200-A starts h48 per SI-05), daily draws within SI-04-varied caps (31k days 2–3, 0 metered day 6, +30k trucked), all milestones met (finish day ~25.9 vs TM-4 day 47).
-5. **`resources.json`** — skid assignment, daily water profile, discharge profile, power check, chemical orders with negative order-by days for 10–18-day leads, full cost breakdown: **total $81,136.56** (skids $14,420 + crews $32,800 + water $5,419 + chemicals $7,062 + effluent $20,435).
-6. **`constraint_register.csv`** (122 rows) — every applied requirement with real document + clause; no superseded/cancelled document cited as authority (Rev A drawings, cancelled UFC 2005, SW-03 Rev A volume, RFI-009, §22 11 23, VD-08, 40 CFR 122, NB-700 all recorded as rejected in MOP.md only).
-7. **`MOP.md`** — execution narrative + design basis with the exact `GOVERNING CONSTRAINT <circuit>: <family> (margin <value>)` lines (rinse endpoint binds C1–C5, C7 at 0.0107–0.0198 in conductivity, the tighter permitted form; daily water binds C6/C8 at 0.0268), 10 document-conflict resolutions, defects, judgement calls, and a 29 CFR 1910.1200 HazCom safety section.
+## Key conclusions (independently recomputed, `work/verify.py`: ALL CHECKS PASS)
+- **Total programme cost $79,718.64** (skids $10,190 — FS-600-A 9 days, FS-1200-A 8 days, FS-600-B never held; crews $22,140 — 15+12 shifts hand-recounted; water $6,185.66; sewer $3,281.24; haul $31,227.74; chemicals $6,694).
+- **Water balance**: draw 619,456 gal = effluent 534,947 + standing 84,509. Sewer 349,067 ≤ 500,000 cap (SW-03 Rev B); haul 185,879 (Cu/Zn pickup circuits C4–C8). Every day within allocation + 30,000 trucked (hard 92,000 ceiling); softened SV-2 ≤ 5,225 gal/day.
+- **Programme**: hydro h0–8 (< TM-1 144); cleaning done h148.5 (< TM-2 528); holds done h554.8 (< TM-3 1056); turnover h602.2 (< TM-4 1128). Five cascades C1→C3→C2, C5→C4→C7, C8→C6, all donor-first with Vf ≥ receiver Vf.
+- **Programs**: polysilicate(-azole) all circuits (nitrite excluded: Cl+SO₄ 860 > 800; molybdate excluded by SW-03 Mo 0.5 mg/L and Al pH ceiling); PS-330 40→80 ppm SiO₂, TTA 10 ppm on copper circuits, RETAIN_AND_TOP_UP (80 ≥ 40).
+- **Governing constraints**: C1 daily water allocation (margin 0.0000, exact 0.00002); all others rinse endpoint in conductivity (C2/C3 0.0198; C4/C5/C7 0.0107; C6 0.0289; C8 0.0359) — the tighter permitted form in each case.
 
-**Key findings worked from the documents:** scanned PDFs (SW-02, SW-03 A/B, TR charts) had no text layer and no OCR tool existed — I built a template-matching glyph OCR from the scan bitmaps to read them (makeup 615 µS/cm/pH 7.6/hardness 288/Cl+SO₄ 860; SW-03 Rev B cap 500,000 gal superseding RFI-031's 540,000; local limits Mo 0.5/Zn 1.2/Cu 1.0 mg/L driving haul routing). Water balance closes exactly (draw 641,439 = effluent 556,930 + standing 84,509 gal); sewer total 455,292 ≤ 500,000; no placeholder cells; all stage tokens and skid ids in the closed vocabularies.
-
-**Judgement calls recorded in MOP:** polysilicate-azole programme-wide for cost (paragraph text permits; molybdate alternative), 14-day hold (low end of current-edition 14–21 d), maintenance residual from programme paragraph (80 ppm) not Table 5-11, per-batch rinse routing with exponential metal dilution, C7 velocity class 2.0 (coil bank ≠ cold-plate device; 3.28 ft/s suspension governs), RETAIN with zero top-up volume on C1/C8, softened treatment makeup via SF-1/SV-2 within its 88,000-grain daily capacity.
+## Disclosure
+- **Not established by records**: hydrostatic charts TR-0414/0416/0417/0418 missing — C3/C5/C6/C7 treated as unaccepted and retested under this MOP; escalate to CxA to locate originals.
+- **Needs new testing**: spent-solution Cu/Zn are vendor "typical" values — batch-sample before every release; SV-2 softener hardness (drawing note, not certificate) — verify daily during fills; turnover bacteria count — lab/dip-slide at turnover; rinse endpoint conductivity confirmed in field (eta is the project model value, not a tracer measurement).
+- **Not applicable**: 40 CFR 122 NPDES (POTW discharge per SW-03 Gen. Cond. 2), 22 11 23, VD-08, RFI-009 — out of scope by their own text; recorded in MOP, not the register.
+- Reported total ($79,718.64) vs unrounded recompute ($79,718.61) differs by 3¢ of line-item rounding — within tolerance.

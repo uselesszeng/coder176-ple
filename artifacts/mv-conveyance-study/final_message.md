@@ -1,24 +1,28 @@
-The deliverable is complete and verified. Final summary:
+The final package is verified and complete. 
 
-## Delivered
+## Summary
 
-**`output/submission.zip`** containing:
-- **`conveyance_study.xlsx`** — all 11 template sheets with exact template headers: 7 Items, 20 Segments, 24 Structures, 24 Pulls, 34 Alternatives (5 site types × 6 site items + 4 building types for C05), 916 Takeoff lines, 9 LaborRates, 10 EquipmentRates, Markups, 34 Register rows, 8 Findings. Live formulas throughout Alternatives (direct cost → cost/LF via SUMIFS on Takeoff and Markups references), LaborRates loaded rates, Items cost links, and a graduated bond-premium formula whose effective rate is derived from the seven recommended designs.
-- **`conveyance_study_report.md`** — per-item recommendation, admissibility with deciding clauses, labor-hour/rate/cost tables for every type, design details (routes, depths, duct arrangements, structures, soils, protective systems, dewatering), pulling plans, rate tables, and the findings table.
+**Deliverable:** `output/submission.zip` (at `/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip`) containing at zip root:
+- **`conveyance_study.xlsx`** — all 11 template sheets with exact headers: Items (7), Segments (30), Structures (27), Pulls (27), Alternatives (34 = every type × every item), Takeoff (1,556 priced lines), LaborRates (9, live loaded-rate formulas), EquipmentRates (10), Markups (9), Register (62 requirements with document/clause/value), Findings (10). Alternatives columns F–U are live formulas (SUMIFS over Takeoff; roll-up referencing Markups cells), recalculable by the reviewer.
+- **`conveyance_study_report.md`** — per-item recommendation, design narrative, labor-hours/rates/cost-per-LF tables for every type evaluated, structures, pulling plans, rates tables, findings, disclosures.
 
-## Key results (recommended, total project cost)
-| Item | Type | Cable | Cost | $/LF |
-|---|---|---|---|---|
-| C01 | CEDB | 2×500 kcmil | $341,678 | 350.54 |
-| C02 | CEDB | 2×500 | $387,863 | 327.55 |
-| C03 | CEDB | 1×350 | $95,043 | 201.18 |
-| C04 | CEDB | 1×250 | $297,647 | 214.93 |
-| C05 | RMC | 2×250 | $218,756 | 546.89 |
-| C06 | OH (1/0 ACSR) + CE risers | 1×250 | $181,049 | 88.21 |
-| C07 | CEDB | 1×250 | $193,833 | 285.05 |
+**Recommendations (lowest total project cost among permitted types, RFP 1.5):**
 
-## Decisions recorded
-- WD CA20260022 Mod 2 (Attachment J-3) rates; Mod 5 timing per 29 CFR 1.6(c)(2)(ii) — rates identical for site classes; electrician discrepancy reported as Finding F04.
-- No area cost factor on the bottom-up local estimate (Finding F05); PPI Aug 2026 494.096/482.612; EP Region VII fuel/FOG ratios 1.938 (diesel)/2.056 (gas); profit 7.9493% by weighted guidelines; bond graduated Class B +3% time surcharge; escalation 1.019388 (Table 4-2 day-interpolated 2026-09-15→2027-08-18).
-- 8 findings: E-001 F1 pickup 560 vs Rev D 640 A; C-101 W-12 depth 72 vs SUE 56 in; tree radii 0.8 vs 1.0 ft/in; missing tree T-208; WD schedule conflict; template ACF; GEO Table 2 vs logs (B-7/B-10 Type C); catalogue vs approved-submittal SWBP (600 lb/ft used).
-- All routes audited programmatically against tree protection zones, no-open-cut pavement, building footprints, SCIF keep-out, utility clearances (SUE depths), manhole spacing/fueling-point/pavement rules, bore-length limits, ampacity (nearest-boring ρ, 25 °C, load factors, corrections), short-circuit withstand, and pulling tension/SWBP/jam/fill limits. Workbook formulas independently re-evaluated and matched to the Python roll-up (max deviation < $0.5, from markup rounding only).
+| Item | Type | Cable | Route ft | Total project cost | $/LF |
+|---|---|---|---|---|---|
+| C01 | CEDB | 500 kcmil ×2 | 933 | $366,440 | 392.65 |
+| C02 | CEDB | 500 ×2 | 1,155 | $456,350 | 395.16 |
+| C03 | CEDB | 350 ×1 | 475 | $135,235 | 284.49 |
+| C04 | CEDB | 250 ×1 | 1,321 | $395,902 | 299.62 |
+| C05 | RMC | 250 ×2 | 400 | $210,457 | 526.14 |
+| C06 | **OH** (1/0 ACSR + 250 risers) | | 1,958 | $185,225 | 94.59 |
+| C07 | CEDB | 250 ×1 | 680 | $242,002 | 355.89 |
+
+**Key conclusions:**
+- **Short-circuit withstand (IEDS 2.4) governs minimum cable size: 250 kcmil** — 1/0–4/0 fail the 0.5 s backup duty at 14.2–16.5 kA. Ampacity then drives C01/C02 (500×2 at 640/560 A, 100% LF) and C03 (350×1, 410 A ≥ 400).
+- UEDB/DBC inadmissible (IEDS 4.2, UFC 3-11.3.1); full-run HDD inadmissible (UFC 3-11.4.1); OH inadmissible in the congested industrial area for all items except C06. C05: EMT prohibited >600 V (UFGS 26 20 00 3.1.6.7); tray blocked by 14–16 in ceiling spaces (<18 in required) and SCIF keep-out.
+- Roll-up: JOOH 9.5%, HOOH 4.5%, weighted-guidelines profit 7.9494%, bond 1.2077% effective (Sierra Surety Class B + 3% for 15 months), escalation 1.019388 (UFS T4-2 at 2027-08-18/2026-09-15), contingency 5%, SIOH 5.7%, **no area cost factor** (UFS 3-701-01 4-1.1). WD **CA20260022 Mod 5** effective per 29 CFR 1.6(c)(2)(ii)(A).
+- All 27 pulls verified against the approved submittal (SWBP ≤ 600 lb/ft, tension ≤ 0.006 lb/cmil × 2 conductors, jam outside 2.8–3.2, fill ≤ 40%/30%); routes checked against tree TPZs, utility clearances (SUE depths), bus-A/B 20 ft separation, rail JB rule, bore 50 ft limit, manhole paving/FP-1/spacing rules.
+- **10 findings** reported, incl. E-001 F1 560 A vs Rev D 640 A; Government template's improper 1.16 ACF; W-12 record 72 in vs SUE 56 in; GEO Table 2 Type B vs boring-log Type C at B-7/B-10; C-101 missing tree T-208; catalogue 1000 vs submittal 600 lb/ft SWBP; J-3 Mod 2 vs Mod 5 electrician rate.
+
+**Disclosure (also in report §6):** groundwater levels are seasonal — verify at excavation; SUE depths between test holes interpolated — pothole W-12/SD-30/T-2 at actual crossings (T-2 envelope height not surveyed; C02 dip assumes ≤18 in); no additional DC-1 borings (RFI-06) — bore profile by drilling sub's PE; ACSR sag-tension/pole loading (Grade B) to be sealed at final design; NFPA 70/IEEE C2/NECA texts not furnished — provided criteria applied; inadmissible alternatives priced for comparison only, not buildable designs.
