@@ -1,0 +1,65 @@
+{
+    "task": {
+        "path": "/home/ple/ple/runs/coder176-ple-20270101-003611/tasks/seismic-diaphragm-shear"
+    },
+    "trial_name": "seismic-diaphragm-shear__YnnbNvi",
+    "trials_dir": "/home/ple/ple/runs/coder176-ple-20270101-003611/attempt1/jobs/dev",
+    "agent": {
+        "import_path": "kit.harbor_agent:ServeAgent",
+        "model_name": "google-cloud/claude-opus-5-5",
+        "kwargs": {
+            "harness": "coder176-ple",
+            "image": "plebench-serve:29940720c1140d03",
+            "serve": "/opt/harness/venv/bin/python /opt/harness/src/serve.py",
+            "allow": [],
+            "exceptions": [
+                "172.17.0.1:4000"
+            ],
+            "run": "6763b749f21c",
+            "deliverables": {
+                "wind-diaphragm-shear": [
+                    "/filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip"
+                ],
+                "seismic-diaphragm-shear": [
+                    "/filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip"
+                ],
+                "roof-deck-design": [
+                    "/filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip"
+                ],
+                "data-hall-device-takeoff": [
+                    "/filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip"
+                ],
+                "division-26-specifications": [
+                    "/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip"
+                ],
+                "mv-conveyance-study": [
+                    "/filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip"
+                ],
+                "heat-rejection-life-cycle-cost": [
+                    "/filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip"
+                ],
+                "cooling-water-flush-plan": [
+                    "/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip"
+                ],
+                "eor-review-corrections": [
+                    "/filesystem/dc_structural__eor_revision__blind/output/submission.zip",
+                    "/filesystem/filesystem/dc_structural__eor_revision__blind/output/submission.zip"
+                ],
+                "data-hall-mep-routing": [
+                    "/app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py"
+                ],
+                "data-hall-mep-routing-offset": [
+                    "/app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py"
+                ]
+            },
+            "env_file": "/home/ple/.cache/plebench/.kit/private_env/55102-82d4360d9edf/serve.env"
+        }
+    },
+    "environment": {
+        "import_path": "kit.harbor_docker:KitDockerEnvironment",
+        "extra_docker_compose": [
+            "/home/ple/ple/runs/coder176-ple-20270101-003611/attempt1/task-limits.yaml"
+        ]
+    },
+    "job_id": "2ec9d942-342c-48b1-af0f-95e5a105925d"
+}
