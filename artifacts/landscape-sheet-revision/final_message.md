@@ -1,0 +1,13 @@
+Done. The memo is delivered in `output/` — one memo, dated 10/31/2026, to Garrett Nokes at Callaway for Max Braddock's signature, in Word and PDF:
+
+- `output/Memo_to_Callaway_Nokes_2026-10-31_DSR_Ph3_Landscape_Resubmittal.docx`
+- `output/Memo_to_Callaway_Nokes_2026-10-31_DSR_Ph3_Landscape_Resubmittal.pdf` (6 pages, identical content)
+
+**The answer it gives:** The 11/30/2026 resubmittal to Yeoman is committable — but only conditionally, and not as the "clerical redline" Nokes requested. The 12/18/2026 recordation is not committable on this revision. Key findings, all checked against the project record:
+
+1. **L-4 is a real deficiency, not a clerical fix.** Verified the County's math against L-2's frontage summary and the tabulation: 4,160 lf ÷ 20 = 208 trees required vs. 58 shown (~150 to add), plus a revised irrigation demand (3.28 → ~4.21 ac-ft/yr on the worksheet's own rates), the 30% shade-coverage exhibit, L-1 seals, L-5 setback dimensions, and L-6 schedule reconciliation. Cost exceeds the $14,300 Ocotillo budget line and the $5.357M bond estimate.
+2. **Counsel's turf exemption memo cannot be adopted.** SNWA Bulletin WRC-2024-07 makes the carve-out lot-based, not zoning-based; the HOA park's 18,400 sf passive lawn (play equipment VE'd out in July) fails every functional-turf test, and Title 30 §30.64.030(j) independently applies and can't be waived. The memo lays out the park decision (convert vs. reinstate playground) that Callaway must make by ~11/6.
+3. **Process risk Nokes wants to avoid is unavoidable if Planning applies Condition 14** (significant change → TAB/PC design review). The 11/18 TAB cutoff (10/28) has passed; next slot is 12/16 TAB (submittal 11/25). A written determination from Marchetti is requested week of 11/2. HOA opposition at the 11/18 TAB is flagged.
+4. **The real deadline is 12/23/2026**, not 12/18: successive-map clock under NRS 278.360 runs 2 years from the 12/23/2024 Ph1&2 recordation (Bk 175 Pg 60). The 2024 extension was never granted (filed prematurely); the "covered to 2028" and "expired 03/2026" readings are both wrong. Second-round review (20 business days from 11/30) finishes ~12/29 — after both dates. The memo sets the pull-forward plan, the expired CCWRD sewer letter reissuance, signatory/surety actions, and the post-expiry extension fallback with an 11/20 go/no-go.
+
+Decisions made autonomously: wrote as Max Braddock (Sundial PM, the record's memo author) with a signature block; provided both DOCX and PDF; did not modify any source project files.
