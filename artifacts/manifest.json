@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T04:50:58Z",
+  "created": "2027-01-02T05:56:11Z",
   "harness": {
     "name": "coder176-ple",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -59,20 +59,6 @@
     "dirty": false
   },
   "tasks": {
-    "eor-review-corrections": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "eor-review-corrections__MkJ4Sfv",
-      "ended": "ok",
-      "reward": 0.225098,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "077e404ad12c43b78afcc6aa699183fb37e72b02"
-      },
-      "final_message": "5b9311e32f424d37d6f36012a86fa04015ea5969",
-      "deleted": [],
-      "skipped": []
-    },
     "fill-compaction-acceptance": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20261229-195603",
@@ -98,35 +84,6 @@
         "filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx": "b472695b2102a75eec3ce6471a5491b3dbbe616e"
       },
       "final_message": "0cb353bf0b7c81c8576358bc8ae70bc4f062f7a5",
-      "deleted": [],
-      "skipped": []
-    },
-    "fire-test-validation-memo": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "fire-test-validation-memo__Y7fH9Na",
-      "ended": "ok",
-      "reward": 0.350962,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "app/files/output/CFDME-2025-041_E119_validation_memo_20251010.docx": "7be76fc1e6aba88935d54ca943683d2d6a710856"
-      },
-      "final_message": "e1547896307395f3dfe39756ba41cbbdd4f075cb",
-      "deleted": [],
-      "skipped": []
-    },
-    "landscape-sheet-revision": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "landscape-sheet-revision__qgUc3mg",
-      "ended": "ok",
-      "reward": 0.753247,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "app/files/output/Memo_to_Callaway_Nokes_2026-10-31_DSR_Ph3_Landscape_Resubmittal.docx": "191d23dd748b5f510dc2d5b0732ef3e459ef6389",
-        "app/files/output/Memo_to_Callaway_Nokes_2026-10-31_DSR_Ph3_Landscape_Resubmittal.pdf": "c0a53bf5817e58983b6ecb78301eb90fabe5cedb"
-      },
-      "final_message": "1d8eacb2d91f4621375eedf7a04628b8aeebf9ad",
       "deleted": [],
       "skipped": []
     },
@@ -323,12 +280,12 @@
       "skipped": []
     },
     "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270102-014857",
       "trial": "data-center-site-model__WyUhb3j",
       "ended": "ok",
       "reward": 1.0,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "26034f5125314a6dc933ab09ea87fba720668d19"
       },
@@ -337,16 +294,66 @@
       "skipped": []
     },
     "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270102-014857",
       "trial": "frame-extension-method__meWAFvP",
       "ended": "ok",
       "reward": 0.338,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "06c2cd3a637a5c0bc66220492eb5fdb16f1cce94"
       },
       "final_message": "479d3a6abf6e44f647bc5b3034657b5104f8c375",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "eor-review-corrections__Avtz8H4",
+      "ended": "ok",
+      "reward": 0.304314,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "34f16354c413b552e40d328174d22dbfb82790b9"
+      },
+      "final_message": "0f3913a3ae2cbd05c88e37154ae186481a7dd138",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "fire-test-validation-memo__XFqLpf8",
+      "ended": "ok",
+      "reward": 0.817308,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/NOTES.md": "73b0990a0399d30af80a0ffb86bd15def82bbf6c",
+        "app/files/output/CFDME-2025-041_E119_validation_memo_20251010.docx": "a411f7f72ce35cac5c791fa68a8a4c9ea5e4f341",
+        "app/files/output/build_memo.py": "eebcb202b69d23188b3a59967a926a44004bb696",
+        "app/files/output/calc_e119_validation.py": "32a35235f11189c89b151d232fe8e42e6ea1a093"
+      },
+      "final_message": "572283edd3e9fe14c114455b7bd5bed8813316f3",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "landscape-sheet-revision__zE6ZyCR",
+      "ended": "ok",
+      "reward": 0.935065,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/NOTES.md": "fca034118c181e355db3865ad9201c1843851fdd",
+        "app/files/build_memo.py": "4a5a419a8354daee9c5b62ca2a9633bbb578cfc3",
+        "app/files/calc_check.py": "b59ddf114408691a72c96ee08362862fb7c2f24d",
+        "app/files/output/Memo_to_Callaway_L4_Resubmittal_2026-10-31.docx": "1ab36547e494120368d630f64d909249da07f2cb",
+        "app/files/output/Memo_to_Callaway_L4_Resubmittal_2026-10-31.pdf": "3157d78cc6033d00aaeb4317bf633289759ecdf8",
+        "app/files/output/calc_check_results.txt": "719d6e8cab96ab4e11a8b6bf743038275a33f018"
+      },
+      "final_message": "4754172d99bab8a0526d53ec76d6c6f2b9dbe37e",
       "deleted": [],
       "skipped": []
     }
