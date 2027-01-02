@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T23:10:35Z",
+  "created": "2027-01-02T01:48:24Z",
   "harness": {
     "name": "coder176-ple",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -115,20 +115,6 @@
       "deleted": [],
       "skipped": []
     },
-    "foundation-strategy": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "foundation-strategy__UMmDEdJ",
-      "ended": "ok",
-      "reward": 0.346875,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "65a67d3d4cc3ee0d217f22838f97a3e4d1e1a90f"
-      },
-      "final_message": "f367fd3a9cec7772914599df817d6bb8dbad94ad",
-      "deleted": [],
-      "skipped": []
-    },
     "landscape-sheet-revision": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20261229-195603",
@@ -155,20 +141,6 @@
         "filesystem/CFDME-2025-041_resolution_note_revA.docx": "37cd19bb9852fc12c355a8fd65557d24b5935d7e"
       },
       "final_message": "1f1122034abc48837f07beb9f5e1b7eb1a9c5e14",
-      "deleted": [],
-      "skipped": []
-    },
-    "lv-cable-sizing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "lv-cable-sizing__aL5LLgw",
-      "ended": "ok",
-      "reward": 0.35013,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "ad1ae766ca83f427c71955c26d1880379ee63c95"
-      },
-      "final_message": "3e3664b54c0be50f7f8851bf1b7da226245ac526",
       "deleted": [],
       "skipped": []
     },
@@ -327,12 +299,12 @@
       "skipped": []
     },
     "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270101-141932",
       "trial": "data-center-site-model__V8xJ7U9",
       "ended": "ok",
       "reward": 1.0,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "110049626d20ce7ca08f35b77cd69149fd4db8a0"
       },
@@ -341,16 +313,40 @@
       "skipped": []
     },
     "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270101-141932",
       "trial": "frame-extension-method__2jyLpij",
       "ended": "ok",
       "reward": 0.3368,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "bd260f7aa3163a275187df9f1cab3560dab5c5c3"
       },
       "final_message": "1b02fda88d890575e1779eeae908a1bd9646cf7b",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "run": "coder176-ple-20270101-231108",
+      "trial": "foundation-strategy__XSmVdAm",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "0caf518a848a254482f166a082fd5066143c1718",
+      "deleted": [],
+      "skipped": []
+    },
+    "lv-cable-sizing": {
+      "run": "coder176-ple-20270101-231108",
+      "trial": "lv-cable-sizing__6TcDGkq",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "88bd4a19583cb34273fc6b77df5756e6e6ba6b36",
       "deleted": [],
       "skipped": []
     }
