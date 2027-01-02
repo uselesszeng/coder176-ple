@@ -1,0 +1,17 @@
+The final deliverable is complete and independently verified. 
+
+## Summary
+
+**Delivered:** `/filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip` containing:
+
+**`specs/` — six project sections** (the exact set SOW 3.9 delivers), each edited from the furnished UFGS master (SpecsIntact source), with Army tailoring kept, every bracketed choice resolved, specifier notes deleted, non-project equipment removed, English units only, literal `SECTION`/`PART`/article/list numbering, reviewer codes per SOW Table 2 (AE/DO/RO), and `-- End of Section --`:
+- **26 05 73 POWER SYSTEM STUDIES** — construction-phase studies, scope from utility secondary through all 11 buses, normal + generator modes, UP-4410 Rev 2 data, 5-year PE, SKM PowerTools, selective coordination with electronic trips.
+- **26 20 00 INTERIOR DISTRIBUTION SYSTEM** — copper XHHW-2/THHN feeders per FDB-01 schedule, IES-26 raceway rules (no MC/AC/ENT/LFNC), panelboard SCCR 18/14/10 kA, bolt-on/copper bus/door-in-door, transformers at 10 CFR 431.196(a)(3) Table 3 efficiencies (98.99/98.88/98.72%), T-C1 K-13/80 °C/130%/-3 dB, cascaded SPDs at UFC 3-520-01 **Change 1** values (LC1: 20/40 kA), ground ring + 10-ohm GES (HDPE water main — no water-pipe electrode).
+- **26 24 13 SWITCHBOARDS** — MSB 2000 A bus/1600 A main, **18 kA SCCR** (recomputed 17.07 kA), ERMS with status indicator, Form 9S class 0.2 meter, Modbus TCP/15-min only, GFP, 4-h training.
+- **26 32 15 ENGINE-GENERATOR SET… (STANDBY)** — full parameter schedule filled (150 kW/187.5 kVA, Xd″ 0.12, 167 kVA max step), IES-26 10.7 transient limits (15%/2% in 3 s/5%) replacing the guide's 30%/3–5 s envelope, 96-h UL 142 sub-base tank, NFPA 110 Class 96 Type 10 Level 1, G2, 72 dBA @ 23 ft aluminum enclosure, 4-h 100% resistive field test, step-load sequence stated, 5-yr warranty, 8-h training.
+- **26 36 23 ATS AND BY-PASS/ISOLATION SWITCH** — ATS-L 100 A Art. 700 with BP/IS, ATS-E 260 A Art. 702 (+30 s), 4-pole open transition + in-phase monitor, WCR 14/18 kA (not the guide's 30/42 kA options — no over-spec), annunciator at Room 101, 5-yr warranty, 4-h training.
+- **26 51 00 INTERIOR LIGHTING** — 3500 K/CRI 80, FEMP efficacy, 0–10 V to 10%, stand-alone room controls (no network/UMCS), UL 924 egress relays, X1 remote-powered from LE1, DOR photometrics (no Contractor photometric submittal), 10-yr luminaire warranty, 4-h controls training.
+
+**`design_basis.xlsx`** — Sections, Feeders (17 runs, model-routed lengths, min-compliant sets/sizes, VD/fill/ampacity), ShortCircuit (11 buses recomputed with UP-4410 Rev 2), Photometric (36 rooms, candela-table flux, LLF 0.81, whole-building LPD 0.256 ≤ 0.285 W/sf), StepLoad (3 steps: emergency first, max dip 9.14%, recovery ≤ 1.33 s, 115.2 kW ≤ 150 kW), Register (86 governing requirements with document/revision/clause), Findings (19 defects incl. mis-storied model luminaires LTG-120/LTG-118, LE1 raceway too small → 1.5 in EMT, under-lit Rooms 102/116, over-lit model exceeding LPD, superseded SCB-01 Table 2 and 35% feeder selections), plus a CumulativeVD sheet. All numbers were re-verified by an independent second implementation (all checks passed).
+
+**Decisions recorded:** minimum-quantity photometric design per PCB-01's 10% margin and re-layout rule; IES-26 EGC rule per FDB-01; NFPA 70 2026 per the furnished UMRL; ELEV-CTRL kept on ATS-L as furnished (noted as a finding).

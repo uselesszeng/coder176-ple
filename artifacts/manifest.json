@@ -1,0 +1,522 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2027-01-02T05:56:11Z",
+  "harness": {
+    "name": "coder176-ple",
+    "model_api": "google-cloud/claude-opus-5-5",
+    "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+    "files": {
+      ".gitattributes": "100644 e7470293e2519b848bdc6e75002e4ea5ca4f3e31",
+      ".gitignore": "100644 73b2c6b0d3980027f5e0bd5312d87b2455b50519",
+      "CHANGELOG.md": "100644 5ad90fc44d0e02635e9b68efbacd2b91a2f4b44e",
+      "LICENSE": "100644 271d82bf342947a3df94bc96f6117a75b676ad80",
+      "README.md": "100644 75e152e2d84a7bf3ee16356909011c512b0a1091",
+      "agent/cli/coder176.mjs": "100644 d9b820d4549ab75147d266213d06d9998606a89d",
+      "agent/cli/lib/agent.mjs": "100644 c8e4973d3bc6b9ceca44b73b1109964632260197",
+      "agent/cli/lib/auth.mjs": "100644 ed5447eaf3a71a7a15df1b175e420b6a6fbe8123",
+      "agent/cli/lib/cliparse.mjs": "100644 3c0300708b07dc3c62e2b3aaead09c2dcb2a7c9d",
+      "agent/cli/lib/cnb.mjs": "100644 36de2de5611966aa1fed6de43b9eeb4ce6e5e54c",
+      "agent/cli/lib/config.mjs": "100644 85a087954155ae23a438995a3ccd62810ec85596",
+      "agent/cli/lib/danger.mjs": "100644 c250106ab53c5ac6aee755e7646e6cc7c9bae321",
+      "agent/cli/lib/doctor.mjs": "100644 a88a5cdfe0692d7f36ee598a946759cdeb4080ad",
+      "agent/cli/lib/env.mjs": "100644 4217d75f05b71e66a700d5c059c87b9b4130e64c",
+      "agent/cli/lib/exitcodes.mjs": "100644 bfd1aaf05ad455055b4f8bc63898c0f1d992b6f6",
+      "agent/cli/lib/imnotify.mjs": "100644 78e8cd1dc96184acec942a026214af17d63ecb2d",
+      "agent/cli/lib/proc.mjs": "100644 cd5af15d8837d381a3b854376aa00467d5be00e6",
+      "agent/cli/lib/quickmenu.mjs": "100644 0d7bceb6a43259baf146d1c3681cffdcfa510f63",
+      "agent/cli/lib/relay.mjs": "100644 d93d4b6b30cac635cb1460e3c7890b0ebe133cf1",
+      "agent/cli/lib/remote.mjs": "100644 31edf69b861ddfa059eeee7a44e6749eb36f7123",
+      "agent/cli/lib/remotedaemon.mjs": "100644 f1f93bbe0babcc2a94f6201631fc6975d83a8e1f",
+      "agent/cli/lib/session.mjs": "100644 831943acaa14034d68772fb28526c5fe1f827d12",
+      "agent/cli/lib/toml.mjs": "100644 7192c5052efc131465c3bf9d83cc3a09e4bca8f3",
+      "agent/cli/lib/tools.mjs": "100644 d3f0f4cacb9f0c1a234aa1d48303c389c430a557",
+      "agent/src/shared/childEnv.mjs": "100644 3968ef566d56cceebe61e2f6163eb2a5ef87fb98",
+      "agent/src/shared/toolcore/danger.gen.mjs": "100644 8a5c76b5710ad4bbef522b541944b1f72d694f50",
+      "agent/src/shared/toolcore/edit.gen.mjs": "100644 dea8b03a0a68a8efe36dee0377ed4ea564b75a3e",
+      "agent/src/shared/toolcore/glob.gen.mjs": "100644 979df52e4925bca8359fb606a7dd478a77cf2ae2",
+      "agent/src/shared/toolcore/index.gen.mjs": "100644 334b5b3f88a137f876a266d6d802b78dde98c100",
+      "agent/src/shared/toolcore/limits.gen.mjs": "100644 a9ff34fb0bbe95b54b339e340aed9670b6fe6b9f",
+      "agent/src/shared/toolcore/paths.gen.mjs": "100644 a1ec28cb92c7e769c4d620e1a5ef5235e25996c6",
+      "agent/src/shared/toolcore/tlog.gen.mjs": "100644 99a595956e983cf75db7964f61eef0cf1c3fc6a1",
+      "harness.py": "100644 9f1f1a4b08eddbfb10a9008290e3fe4006235d54",
+      "ops/laptop-setup-prompt.md": "100644 38492a98f34e0741dabb0e3866e12830a00fa0f8",
+      "ops/merge-artifacts.py": "100644 4d63c4681ba89e463a79db079935855fb9f7f9e4",
+      "ops/model_proxy_p1.py": "100644 25f664842aeb2609f138f5f3ce09060510aa3ff7",
+      "ops/ple-resume-runner.py": "100644 b85723c58ff22f8ab92df47113d967fd94919aa9",
+      "ops/run-tasks.sh": "100644 cae722c0d56dd6bfac43cc8946953aab9e1d7d4a",
+      "package-lock.json": "100644 5dba6d2880e4966fca650af70db1c7345d14d20b",
+      "package.json": "100644 701346d5e2e0f3fe4eee265d535319c0b8f634c5",
+      "ple_check.py": "100644 f62f669385318ddb6cc5fbafe63c905611d3ed7c",
+      "requirements.txt": "100644 7bc03d775075fc452cc88d8aa6292087dd8eec65",
+      "serve.py": "100644 a0b209c2c38dc8204a48d1eb9e48b123f646707f",
+      "submission.yaml": "100644 9e3c58c11fa6222e75bad7b3f3bc62d77220abdc",
+      "task-tools.ts": "100644 f0f8e7043d3d4c56e8c473b6af0686145706811b",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "履历表.md": "100644 d3c6eae63c9dd06b12f90958a29ee7400fd129e4"
+    },
+    "commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+    "dirty": false
+  },
+  "tasks": {
+    "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "cooling-water-flush-plan__rX4dkqL",
+      "ended": "ok",
+      "reward": 0.341667,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "83d779c70a1268709a759cdbd301e0abb344fcb4"
+      },
+      "final_message": "a277273fb2d114add3ec0deabe58d5c53c5eee7e",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20261229-181120",
+      "trial": "data-center-site-model__gqV6sfw",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "aab8fbc6a12511b04e0ff86e34529a7b7047157d"
+      },
+      "final_message": "281a051984623155a2a98a1bba73a75f6a8ea49c",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "data-hall-device-takeoff": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "data-hall-device-takeoff__aTqPmcT",
+      "ended": "ok",
+      "reward": 0.26087,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "4b8e74900038728df13ac5a6a574336383cb4a3e"
+      },
+      "final_message": "f8be23f5da9767b10101d3f792e6a9f923a16079",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "data-hall-mep-routing": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "data-hall-mep-routing__YTJDiHq",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "harness: NonZeroAgentExitCodeError"
+      }
+    },
+    "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "data-hall-mep-routing-offset__yaAACk9",
+      "ended": "ok",
+      "reward": 0.815915,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "cea55517edcca612183e34774557706df57f5c07"
+      },
+      "final_message": "1755fbee4249175a248690d90076de7b15e778e8",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "division-26-specifications": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "division-26-specifications__Ba9DdjQ",
+      "ended": "ok",
+      "reward": 0.286642,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "a65f64621e4c34c1af60701004a3797d6f6a992c"
+      },
+      "final_message": "b29c5b07bfd080276e3155af4e05314f7ea67ee7",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "eor-review-corrections": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "eor-review-corrections__Avtz8H4",
+      "ended": "ok",
+      "reward": 0.304314,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "34f16354c413b552e40d328174d22dbfb82790b9"
+      },
+      "final_message": "0f3913a3ae2cbd05c88e37154ae186481a7dd138",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "new",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "fill-compaction-acceptance": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "fill-compaction-acceptance__UcDKE8B",
+      "ended": "ok",
+      "reward": 0.240741,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "82c65b792e5cccc410ac4cb11b575e51522a3505"
+      },
+      "final_message": "c684bfff07af2c80d02e1e7fe31483f04d0ead74",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "fire-solve-convergence": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "fire-solve-convergence__pWi3dAo",
+      "ended": "ok",
+      "reward": 0.612403,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx": "b472695b2102a75eec3ce6471a5491b3dbbe616e"
+      },
+      "final_message": "0cb353bf0b7c81c8576358bc8ae70bc4f062f7a5",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "fire-test-validation-memo": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "fire-test-validation-memo__XFqLpf8",
+      "ended": "ok",
+      "reward": 0.817308,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/NOTES.md": "73b0990a0399d30af80a0ffb86bd15def82bbf6c",
+        "app/files/output/CFDME-2025-041_E119_validation_memo_20251010.docx": "a411f7f72ce35cac5c791fa68a8a4c9ea5e4f341",
+        "app/files/output/build_memo.py": "eebcb202b69d23188b3a59967a926a44004bb696",
+        "app/files/output/calc_e119_validation.py": "32a35235f11189c89b151d232fe8e42e6ea1a093"
+      },
+      "final_message": "572283edd3e9fe14c114455b7bd5bed8813316f3",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "new",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "foundation-strategy": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "foundation-strategy__UMmDEdJ",
+      "ended": "ok",
+      "reward": 0.346875,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "65a67d3d4cc3ee0d217f22838f97a3e4d1e1a90f"
+      },
+      "final_message": "f367fd3a9cec7772914599df817d6bb8dbad94ad",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "frame-extension-method": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "frame-extension-method__qGdyDjV",
+      "ended": "ok",
+      "reward": 0.3484,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "4abde18a0ece67f939da79d06ea3d369536a5c73"
+      },
+      "final_message": "fe504eb9b97f0e4ebdcbd7db515bb6be064fc1b0",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "heat-rejection-life-cycle-cost__RcqcT8x",
+      "ended": "ok",
+      "reward": 0.385714,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "29a15b9064de9d3ed0b0b08e084d04cde0a2b8c9"
+      },
+      "final_message": "419549ab6f33c504e50cf0eec78f1431691174f6",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "landscape-sheet-revision": {
+      "run": "coder176-ple-20270102-050226",
+      "trial": "landscape-sheet-revision__zE6ZyCR",
+      "ended": "ok",
+      "reward": 0.935065,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/NOTES.md": "fca034118c181e355db3865ad9201c1843851fdd",
+        "app/files/build_memo.py": "4a5a419a8354daee9c5b62ca2a9633bbb578cfc3",
+        "app/files/calc_check.py": "b59ddf114408691a72c96ee08362862fb7c2f24d",
+        "app/files/output/Memo_to_Callaway_L4_Resubmittal_2026-10-31.docx": "1ab36547e494120368d630f64d909249da07f2cb",
+        "app/files/output/Memo_to_Callaway_L4_Resubmittal_2026-10-31.pdf": "3157d78cc6033d00aaeb4317bf633289759ecdf8",
+        "app/files/output/calc_check_results.txt": "719d6e8cab96ab4e11a8b6bf743038275a33f018"
+      },
+      "final_message": "4754172d99bab8a0526d53ec76d6c6f2b9dbe37e",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "new",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "les-mesh-resolution": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "les-mesh-resolution__fdomyrA",
+      "ended": "ok",
+      "reward": 0.121951,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/CFDME-2025-041_resolution_note_revA.docx": "37cd19bb9852fc12c355a8fd65557d24b5935d7e"
+      },
+      "final_message": "1f1122034abc48837f07beb9f5e1b7eb1a9c5e14",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "lv-cable-sizing": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "lv-cable-sizing__aL5LLgw",
+      "ended": "ok",
+      "reward": 0.35013,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "ad1ae766ca83f427c71955c26d1880379ee63c95"
+      },
+      "final_message": "3e3664b54c0be50f7f8851bf1b7da226245ac526",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "mv-conveyance-study": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "mv-conveyance-study__xfw3SFk",
+      "ended": "ok",
+      "reward": 0.412963,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "4895572dbb49e28210d70a174b6a6583b7b63026"
+      },
+      "final_message": "1a1f98483dbb2af90f6ce9bf3c2899f93ab0859f",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "roof-deck-design__7u3ssB5",
+      "ended": "ok",
+      "reward": 0.295238,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "e0651078aaaef67b9478cb2a46f7222a1253b4f0"
+      },
+      "final_message": "597aefc8310db2ceb51ac17910adfb6f5e788537",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "seismic-diaphragm-shear": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "seismic-diaphragm-shear__8EK3oxh",
+      "ended": "ok",
+      "reward": 0.247059,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "9dbfe4d19187a53d556ae14662fd5e8ba2680eb4"
+      },
+      "final_message": "d682fe61013139e92839d65c71e211258d35986f",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "shoring-design-verification": {
+      "run": "coder176-ple-20261229-195603",
+      "trial": "shoring-design-verification__tJz7oFi",
+      "ended": "ok",
+      "reward": 0.368852,
+      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "d082cd8720e0b45d8095afe2905f38257a85ac1a"
+      },
+      "final_message": "1e4bc6edbdae01594241ef62ef2d8e939ec8b312",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    },
+    "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "coder176-ple-20270101-003611",
+      "trial": "wind-diaphragm-shear__C49R2ie",
+      "ended": "ok",
+      "reward": 0.25873,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "b162749e69c5db7c90a9021faa8c869ecb48d5d3"
+      },
+      "final_message": "427bd69eae19d2a437e5e07e8076ed2d82944ab5",
+      "deleted": [],
+      "skipped": [],
+      "provenance": {
+        "side": "base",
+        "engine_commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
+        "model": "google-cloud/claude-opus-5-5",
+        "judge": "(not recorded)",
+        "status": "ok"
+      }
+    }
+  },
+  "merged_from": {
+    "base": "artifacts",
+    "new": "C:\\Users\\tj-435\\AppData\\Local\\Temp\\opencode\\uselesszeng-coder176-ple-7474022\\artifacts"
+  },
+  "summary": {
+    "task_count": 21,
+    "done_count": 20,
+    "measured_count": 20,
+    "mean_reward": 0.41670652380952383,
+    "max_reward": 1.0,
+    "min_reward": 0.0
+  }
+}

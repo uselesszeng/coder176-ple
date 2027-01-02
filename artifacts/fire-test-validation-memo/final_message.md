@@ -1,0 +1,25 @@
+Second verification pass complete. All deliverables re-opened, every number independently re-derived from the raw sources, and three precision fixes applied and re-validated.
+
+## Deliverables (final, on disk)
+
+- **`output/CFDME-2025-041_E119_validation_memo_20251010.docx`** — the Word validation memo (17 sections, 9 tables; re-parsed with python-docx; LibreOffice headless render exit 0, 15 pages, no overflow). Crossing times to the nearest minute (not trip samples), limits as they fall, every value unit-bearing, dated 10/10/2025, per CFDME-QA-VAL-002 rev 2.
+- **`output/calc_e119_validation.py`** — supporting calculation; exit 0, byte-identical output from two working directories; includes the Procedure §8 worked-example self-check (E = +6 min ≤ 12 min and ≤ 9 min → would validate, matching the published example).
+- **`output/build_memo.py`** — the memo generator (reproducibility).
+- **`NOTES.md`** — working record incl. both verification passes.
+
+## Key conclusions (all re-verified against sources this pass)
+
+- **Assembly identity: YES, documentary.** Run geometry OAS-WUI-01_revC matches Red Butte §2 = Ironwood §1.2 = drawing OAS-WA-305mm-DW rev A parameter-by-parameter (50/205/50 mm = 305 mm, siliceous, 9-gauge 3.8 mm truss ties at 600 mm o.c., 25 mm embedment), tied by the Phase 1 §3.5 / scoping §6 crosswalk and the snappy log (revC.FCStd, export 10/08 16:42 −0700). Rev D (610 mm parapet → 3355 mm) is not in the run and would fall outside certification scope.
+- **Governing criterion:** single-point rise 181 C° (limit as it falls: 202.0 °C abs at 21.0 °C ambient), reached at TC-6 over the tie course — **D = 118 min** (test, §5.3), **S = 131 min** (run, interpolated crossing 130.94 min; average criterion 139 C° / 160.0 °C falls at 163 min test / 176 min run). The §7 stub's **131 min stands**; any validation reading of it does not.
+- **Rollup (Procedure §3 form):** S = 131 min, D = 118 min, **E = +13 min**, u_val = √(4²+6²+5²) = √77 = 8.77 → **±9 min**. Primary criterion 0.10·D = **11.8 min → FAILS** (by 1.2 min); |E| > u_val (by 4 min) → **resolved, actionable model error**, positive sign = unconservative over-prediction. "Validated against the certified test" is inadmissible for the launch.
+- **Bianca's 129 min: REJECTED as D** — none of Procedure §6's three documents (lab reissue "-R1", calibration certificate, supersession statement) exists. Largest passing prediction: 118 + 11.8 = **129.8 min → 129 min** at whole-minute reporting (u_val-only bound: 127 min).
+- **Diagnostics:** criterion separation **45 min in both** test and run (timing structure right); governing-point excess over the nine-point mean at governance **≈85 C° test vs 91.2 C° run** (~6 C° hot bridge). Both crossings ~+13 min late → bulk through-wall lag (properties/furnace BC — exposed face 1006.3 °C vs E119 curve ≈1046 °C at 118 min — cavity exchange, tie contact). Rework belongs in the model, never in D; the fire-case setup is still the inherited Dry Wash Aero steady-RAS/no-combustion/no-radiation/adiabatic template (only the controlDict solver label edited) → **rework NOT STARTED**.
+- **Phase 1:** §7 completable now; six production LES runs must await the full physics rebuild (Modeling Std §§2, 3, 6, 7); verification recast for LES (D*/dx = 7.5, Pope 84% into the body); wind rollup 12.4 Pa vs ~700 Pa hand check unreconciled (item 9). New this pass: flagged that draft §4.2 mislabels the 10/27/2025 window as a wildfire test — SOW §5 says confirmatory **ASTM E119** — must be corrected at incorporation.
+- **Wildfire claim:** not established; gap closure needs a passing corrected E119 run + WUI-exposure physical evidence + a wood-frame comparator, all future comparisons in the same E = S − D ± u_val form. **If 129 min were substantiated:** 2-hour rung (≥120 min) demonstrated, but only Red Butte reissue + new Ironwood certification (Kettering, AZ PE #45106) may act. Stamp verbatim: *"CFD thermal analysis only. Fire-resistance rating certified separately by others."* **Checklist: item 6 closes only**; 2, 3, 4, 5, 7, 9, 10 stay open (1, 8 already closed). Bianca paragraph included (§15).
+
+## Disclosure
+
+- Assembly identity and S rest on the run CSV/header, mesh log and reports — the executed solver dictionaries are not on file; the §8.3 cause list is an audit order, not a diagnosed root cause (needs the corrected run, outside this task).
+- Whether TC-6 actually read high cannot be determined from the files; it would need Red Butte's own calibration review — nothing here requests it.
+- Wildfire performance, wood-frame comparison, loaded and hose-stream configurations are not established by any record; the 10/27 window is E119, and no WUI-exposure test exists or is scheduled. Field conformance is the design/construction team's duty (Ironwood §5.5).
+- u_val uses Procedure §4 firm defaults (no project-specific resolution study on file); the Dry Wash aero validation and GCI/Richardson methods are **not applicable** here (Modeling Std §7; QA Verif §6).
