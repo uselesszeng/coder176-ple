@@ -53,68 +53,12 @@
       "submission.yaml": "100644 9e3c58c11fa6222e75bad7b3f3bc62d77220abdc",
       "task-tools.ts": "100644 f0f8e7043d3d4c56e8c473b6af0686145706811b",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
-      "\u5c65\u5386\u8868.md": "100644 d3c6eae63c9dd06b12f90958a29ee7400fd129e4"
+      "履历表.md": "100644 d3c6eae63c9dd06b12f90958a29ee7400fd129e4"
     },
     "commit": "62619f09c9da20e6ae981f6f5fade04868712f52",
     "dirty": false
   },
   "tasks": {
-    "fill-compaction-acceptance": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "fill-compaction-acceptance__UcDKE8B",
-      "ended": "ok",
-      "reward": 0.240741,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "82c65b792e5cccc410ac4cb11b575e51522a3505"
-      },
-      "final_message": "c684bfff07af2c80d02e1e7fe31483f04d0ead74",
-      "deleted": [],
-      "skipped": []
-    },
-    "fire-solve-convergence": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "fire-solve-convergence__pWi3dAo",
-      "ended": "ok",
-      "reward": 0.612403,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx": "b472695b2102a75eec3ce6471a5491b3dbbe616e"
-      },
-      "final_message": "0cb353bf0b7c81c8576358bc8ae70bc4f062f7a5",
-      "deleted": [],
-      "skipped": []
-    },
-    "les-mesh-resolution": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "les-mesh-resolution__fdomyrA",
-      "ended": "ok",
-      "reward": 0.121951,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/CFDME-2025-041_resolution_note_revA.docx": "37cd19bb9852fc12c355a8fd65557d24b5935d7e"
-      },
-      "final_message": "1f1122034abc48837f07beb9f5e1b7eb1a9c5e14",
-      "deleted": [],
-      "skipped": []
-    },
-    "shoring-design-verification": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20261229-195603",
-      "trial": "shoring-design-verification__tJz7oFi",
-      "ended": "ok",
-      "reward": 0.368852,
-      "tree": "882b8106b2c8049544a5798d964a151de95b94df4795beea7e4a71f6b044c3d4",
-      "files": {
-        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "d082cd8720e0b45d8095afe2905f38257a85ac1a"
-      },
-      "final_message": "1e4bc6edbdae01594241ef62ef2d8e939ec8b312",
-      "deleted": [],
-      "skipped": []
-    },
     "cooling-water-flush-plan": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270101-003611",
