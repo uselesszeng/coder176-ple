@@ -1,0 +1,41 @@
+{
+    "task": {
+        "path": "/home/ple/ple/runs/coder176-ple-20270102-050226/tasks/eor-review-corrections"
+    },
+    "trial_name": "eor-review-corrections__Avtz8H4",
+    "trials_dir": "/home/ple/ple/runs/coder176-ple-20270102-050226/attempt1/jobs/dev",
+    "agent": {
+        "import_path": "kit.harbor_agent:ServeAgent",
+        "model_name": "google-cloud/claude-opus-5-5",
+        "kwargs": {
+            "harness": "coder176-ple",
+            "image": "plebench-serve:29940720c1140d03",
+            "serve": "/opt/harness/venv/bin/python /opt/harness/src/serve.py",
+            "allow": [],
+            "exceptions": [
+                "172.17.0.1:4000"
+            ],
+            "run": "2b4df163e7ab",
+            "deliverables": {
+                "eor-review-corrections": [
+                    "/filesystem/dc_structural__eor_revision__blind/output/submission.zip",
+                    "/filesystem/filesystem/dc_structural__eor_revision__blind/output/submission.zip"
+                ],
+                "landscape-sheet-revision": [
+                    "/app/files/"
+                ],
+                "fire-test-validation-memo": [
+                    "/app/files/"
+                ]
+            },
+            "env_file": "/home/ple/.cache/plebench/.kit/private_env/3848916-5579b95ee860/serve.env"
+        }
+    },
+    "environment": {
+        "import_path": "kit.harbor_docker:KitDockerEnvironment",
+        "extra_docker_compose": [
+            "/home/ple/ple/runs/coder176-ple-20270102-050226/attempt1/task-limits.yaml"
+        ]
+    },
+    "job_id": "acc45420-dfdb-49fe-a7c0-361c4fa6f0d6"
+}
