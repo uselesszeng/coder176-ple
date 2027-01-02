@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T01:48:24Z",
+  "created": "2027-01-02T04:50:58Z",
   "harness": {
     "name": "coder176-ple",
     "model_api": "google-cloud/claude-opus-5-5",
@@ -298,55 +298,55 @@
       "deleted": [],
       "skipped": []
     },
-    "data-center-site-model": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20270101-141932",
-      "trial": "data-center-site-model__V8xJ7U9",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "files": {
-        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "110049626d20ce7ca08f35b77cd69149fd4db8a0"
-      },
-      "final_message": "a0fbb52c6f3a9aadf92055270e988ed0a614715f",
-      "deleted": [],
-      "skipped": []
-    },
-    "frame-extension-method": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "coder176-ple-20270101-141932",
-      "trial": "frame-extension-method__2jyLpij",
-      "ended": "ok",
-      "reward": 0.3368,
-      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "files": {
-        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "bd260f7aa3163a275187df9f1cab3560dab5c5c3"
-      },
-      "final_message": "1b02fda88d890575e1779eeae908a1bd9646cf7b",
-      "deleted": [],
-      "skipped": []
-    },
     "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270101-231108",
       "trial": "foundation-strategy__XSmVdAm",
       "ended": "ok",
       "reward": 0.0,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {},
       "final_message": "0caf518a848a254482f166a082fd5066143c1718",
       "deleted": [],
       "skipped": []
     },
     "lv-cable-sizing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "coder176-ple-20270101-231108",
       "trial": "lv-cable-sizing__6TcDGkq",
       "ended": "ok",
       "reward": 0.0,
       "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {},
       "final_message": "88bd4a19583cb34273fc6b77df5756e6e6ba6b36",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "coder176-ple-20270102-014857",
+      "trial": "data-center-site-model__WyUhb3j",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "26034f5125314a6dc933ab09ea87fba720668d19"
+      },
+      "final_message": "141500cb1275e1fcf863976ac3f424beb790abad",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "run": "coder176-ple-20270102-014857",
+      "trial": "frame-extension-method__meWAFvP",
+      "ended": "ok",
+      "reward": 0.338,
+      "tree": "5d41865b18c799c69ba67d757cee8756bbbcd8014c59658b5c5105752034eda1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "06c2cd3a637a5c0bc66220492eb5fdb16f1cce94"
+      },
+      "final_message": "479d3a6abf6e44f647bc5b3034657b5104f8c375",
       "deleted": [],
       "skipped": []
     }

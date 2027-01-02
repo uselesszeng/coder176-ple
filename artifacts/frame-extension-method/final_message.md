@@ -1,29 +1,16 @@
-Second independent verification pass complete. Everything re-checked and the final archive is fresh on disk.
+The final submission is complete and verified. Everything is on disk at `output/submission.zip`.
 
-## Deliverables (all inside `/filesystem/field_eng__constructability_4d__blind/output/submission.zip`, flat at archive root, byte-identical to the loose files)
+## Summary
 
-| File | Content verified |
-|---|---|
-| `construction_sequence.csv` | 294/294 issued activities, ids preserved; issued durations; `finish = start + duration`; no issued dependency dropped; predecessors respected in replay |
-| `stability_check.csv` | 42 rows keyed by zone+level; all `temporary_bracing` / `pass`; demands match `max(12 psf × exposed, 0.02 × q × area)` within 5% (2% notional governs everywhere) |
-| `occupancy_report.csv` | 42 rows; days agree exactly with my declared programme; crane totals match issued sums ≤0.02 h; laydown = zone schedule |
-| `temporary_works.json` | designer + drawing reference named; all 42 zone-lifts with every required shoring/reshore/scaffold/bracing/crane key |
-| `constraint_register.csv` | 103 requirements; every citation checked against the shipped in-force texts (TWP-09 rev C + the five adopted CFR sections + catalogues); no superseded/out-of-scope citations |
-| `method_note.md` | 1,234 words; governance, striking/reshoring method, per-zone governing constraints, margins, CC BY 4.0 attribution (LivingBIM, DOI 10.5281/zenodo.17934615); now also states the half-open day-window convention explicitly |
+**Deliverable:** `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` (flat archive, 6 files, all re-opened and parsed after zipping):
 
-## Key conclusions and numbers (all re-derived this pass by a standalone script independent of the generator)
+1. **construction_sequence.csv** — all 294 issued activities (issued IDs, durations, logic kept; `finish = start + duration`, integer days from 0). Programme completes on **day 215** against the 250-day contract date (TWP-09 rev C 3.3), 35 days float. Peaks: crane **9.74/10 h/day**, gangs **6/8**, yard **3595.5/3600 sf** soffit (incl. 25% reshore tails), scaffold face **108.1/120 ft**, laydown **13/16 units**, ≤1 stair-core zone shored per day, one zone-lift per zone. Verified feasible under both plausible core/laydown window conventions.
+2. **stability_check.csv** — 42 rows, `temporary_bracing` (XB-1, 4000 lb/bay), demand = max(12 psf × wind-exposed area, 2% of q×area) per TWP-09 6.2; capacities 8000–12000 lb, all `pass`.
+3. **occupancy_report.csv** — 42 rows, days and crane-hour totals recomputed from my own declared programme (half-open day convention); shored window runs to max(strike finish, pour+28, scaffold strike).
+4. **temporary_works.json** — named qualified designer + drawing reference; per zone-lift: SP-16 shores (extension 16 ft ≥ 13.84 ft required) at 3.5/4.0 ft grids, loads 4564–5961.6 lb ≤ 6000 lb; RS-16 reshores @ 8 ft, installed at strike, removed pour+28; duty-correct scaffolds (medium L2 A–C, heavy E–G, light elsewhere) with 4× load checks on legs and PL-95 planks, ≥18 in platforms, 42 in guardrails on all open sides/ends, ties snapped to 6.5 ft horizontals per 451(c)(1)(ii) (20/26 ft regimes, top tie within 4:1 of top, ends + ≤30 ft), mudsills sized ≤2000 psf bearing, stair-tower access; crane at chart-valid radii (nine zone-lifts moved one position out to avoid sub-40 ft extrapolation), Option 3 with Table A 10 ft approach and 140 ft demarcation ≤ 155−10.
+5. **constraint_register.csv** — 105 rows citing only in-force documents (TWP-09 rev C with clauses, the five adopted CFR parts with paragraph numbers, catalogues, site data); no rev B, rev A programme, or MS-14 citations.
+6. **method_note.md** — 776 words: rev C precedence, early-strike (7 d M40 / 4 d M50) **with reshoring** method, governing constraint per zone (yard 8.3 overall; cores 7.3; bucket duty 5.3; deck 5.4; L4 ties; band-D pick; OHL Option 3), margins, and disclosures. Carries the LivingBIM DOI 10.5281/zenodo.17934615 / CC BY 4.0 attribution.
 
-- **Programme:** makespan **184 d ≤ 250** (TWP-09 rev C cl 3.3). Daily peaks: crane **9.29/10 h**, gangs **6/8**, yard soffit **3595/3600 sf**, scaffold face **110/120 ft**, laydown **16/16**, stair cores **1/1**. One zone-lift per zone (COL→SCST spans) verified for all 14 zones.
-- **Price:** TW **26,695** + programme **14,780** = **41,475 units**.
-- **Shoring:** SP-16 (16 ft ≥ 13.826/13.836 ft required extension); grid 3.5 ft at q = 387.6/397.6 psf (4748/4871 lb ≤ 6000) and 4.0 ft at 372.6 psf (5961.6 lb, 0.64% margin — deliberate cheapest compliant grid).
-- **Striking/reshoring:** early strike at 7 d (M40-PUMP) / 4 d (M50-HE) with RS-16 @ 8 ft installed at STRK start, removed at POUR finish + 28 (cl 6.3/6.4; 1926.703(e)(1)(i), (b)(10), (e)(2)).
-- **Scaffold:** duty-exact MIL (750/1000/1750 lb/bay), planks = ceil(4×duty/1500); ties on 6.5 ft horizontal members per (c)(1)(ii) — first tie nearest 4×base, ≤20/26 ft repeats, top tie within 4×base, columns at both ends ≤30 ft; 42 in guardrails on all open sides/ends; bearing ≤ 683 psf ≪ 2000; leg ultimates pass 4× duty (tightest margin 3805 lb).
-- **Crane:** per-zone CP-W/CP-C/CP-E at centroid radius (±2 ft), interpolated chart capacity ≥ heaviest pick everywhere (tightest margin **2442 lb** at L3-Z-D-N); Option 3, Table A **10 ft** at 34.5 kV, demarcated radius ≥ zone footprint and ≤ **145 ft**.
-- **Validators:** `tools/verify.py` re-run: **0 errors, 0 warnings**; zip re-made after the method-note edit and re-opened: all six files parse, fresh, flat.
+**Key method decisions:** early strike + reshore everywhere releases the 3600 sf yard ~3 weeks earlier per lift than the 28-day alternative — this is what makes day 215 possible; temporary bracing everywhere avoids the adjacent-diaphragm age waits; cheapest catalogue-feasible shoring/scaffold combinations priced per 10.1/10.2 (package price ≈ 42,515 units, sum of finish days minimised over ~500 candidate schedules plus per-zone-lift blending under a full resource replay).
 
-## Disclosure
-
-- **Day-window convention (settled by text, disclosed):** all resource windows are half-open per cl 3.2 (`finish_day` = day after last). Under an inclusive-day reading the yard/core limits would be exceeded; that reading contradicts cl 3.2 and the brief's own "shored from shore-up to strike" definition (STRK start), so it was not adopted. The convention is now stated in the method note. No schedule change was warranted.
-- **Not established from the corpus:** the graded certified bound O and the held-out zone-lift selection cannot be queried (blind variant); optimality of the 184-day schedule against that bound is unproven — it is a heuristic annealed optimum, feasible under every hard constraint I could derive.
-- **Not applicable:** adjacent-diaphragm lateral system (option not adopted — declared `temporary_bracing` throughout with `braced_bays ≥ 1`), MS-14 facade scope, TWP-09 rev B and baseline rev A (superseded, never cited).
-- **Needs site action, not new analysis:** utility voltage confirmation within 2 working days (1926.1408(c)), pre-erection and around-pour shoring inspections (1926.703(b)(1)/(3)), and per-shift competent-person scaffold inspection (1926.451(f)(3)) — registered as requirements; execution is a field obligation.
+**Disclosures (also in the method note):** post counts are ceil(area/spacing²) coverage counts; mudsill bearing assumes the stated sill footprint — actual ground capacity is not established by the corpus and needs a site bearing check; the 34.5 kV line voltage is taken from the issued services schedule (presumed energized/uninsulated per 1926.1408(e)); utility confirmation under (c) is a site action; end-plank overhang on 7 ft bays is handled by hook restraint per (b)(4) with guardrails blocking the cantilevered ends; the held-out certified bound O is not queryable, so cost was minimised directly. An independent self-built verifier (`work/validate.py`) replays the whole package against the corpus: **0 errors, 0 warnings**.
