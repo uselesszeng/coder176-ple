@@ -1,0 +1,42 @@
+{
+    "task": {
+        "path": "/home/ple/ple/runs/coder176-ple-20270102-071111/tasks/lv-cable-sizing"
+    },
+    "trial_name": "lv-cable-sizing__JZ5mSPW",
+    "trials_dir": "/home/ple/ple/runs/coder176-ple-20270102-071111/attempt1/jobs/dev",
+    "agent": {
+        "import_path": "kit.harbor_agent:ServeAgent",
+        "model_name": "google-cloud/claude-opus-5-5",
+        "kwargs": {
+            "harness": "coder176-ple",
+            "image": "plebench-serve:29940720c1140d03",
+            "serve": "/opt/harness/venv/bin/python /opt/harness/src/serve.py",
+            "allow": [],
+            "exceptions": [
+                "172.17.0.1:4000"
+            ],
+            "run": "2dc3c6ac4592",
+            "deliverables": {
+                "foundation-strategy": [
+                    "/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip",
+                    "/filesystem/filesystem/dc_structural__foundation_strategy__blind/output/submission.zip"
+                ],
+                "lv-cable-sizing": [
+                    "/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip",
+                    "/filesystem/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip"
+                ],
+                "data-hall-mep-routing": [
+                    "/app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py"
+                ]
+            },
+            "env_file": "/home/ple/.cache/plebench/.kit/private_env/4002136-c98f44ee5168/serve.env"
+        }
+    },
+    "environment": {
+        "import_path": "kit.harbor_docker:KitDockerEnvironment",
+        "extra_docker_compose": [
+            "/home/ple/ple/runs/coder176-ple-20270102-071111/attempt1/task-limits.yaml"
+        ]
+    },
+    "job_id": "2441141e-0ad4-46b3-930c-f2b2010f663d"
+}
