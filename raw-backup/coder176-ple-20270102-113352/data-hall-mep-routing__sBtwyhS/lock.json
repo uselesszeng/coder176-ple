@@ -1,0 +1,57 @@
+{
+    "schema_version": 1,
+    "task": {
+        "name": "data-hall-mep-routing",
+        "type": "local",
+        "digest": "sha256:4d68939aff0d864824672371de098eedd35a7b1e9d4773e1ec42ce886975ee67",
+        "path": "/home/ple/ple/runs/coder176-ple-20270102-113352/tasks/data-hall-mep-routing"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "import_path": "kit.harbor_agent:ServeAgent",
+        "model_name": "google-cloud/claude-opus-5-5",
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "harness": "coder176-ple",
+            "image": "plebench-serve:29940720c1140d03",
+            "serve": "/opt/harness/venv/bin/python /opt/harness/src/serve.py",
+            "allow": [],
+            "exceptions": [
+                "172.17.0.1:4000"
+            ],
+            "run": "0bbbdf1e63df",
+            "deliverables": {
+                "data-hall-mep-routing": [
+                    "/app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py"
+                ]
+            },
+            "env_file": "/home/ple/.cache/plebench/.kit/private_env/309684-e33527a7db7b/serve.env"
+        },
+        "mcp_servers": []
+    },
+    "skills": [],
+    "environment": {
+        "import_path": "kit.harbor_docker:KitDockerEnvironment",
+        "force_build": false,
+        "delete": true,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [
+            "/home/ple/ple/runs/coder176-ple-20270102-113352/attempt1/task-limits.yaml"
+        ],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "extra_docker_compose": [
+        {
+            "path": "/home/ple/ple/runs/coder176-ple-20270102-113352/attempt1/task-limits.yaml",
+            "digest": "sha256:d7f175d01005a58799663934dfffbd4e6ffbfdd7d527beb54d2ffd2ab1792ccb"
+        }
+    ],
+    "verifier": {
+        "disable": false
+    }
+}
